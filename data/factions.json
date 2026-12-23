@@ -1,0 +1,80 @@
+{
+  "factions": [
+    {
+      "id": "ironward",
+      "name": "Ironward",
+      "motto": "A wall for every dawn.",
+      "color": "#6f8fae",
+      "leader": "Captain Maren Voss",
+      "capital": "Pinewatch Citadel",
+      "description": "Soldiers, wardens, and smiths who believe the Veilbreak is a breach to be sealed by discipline and steel.",
+      "goal": "Rebuild the Veil Engine as an unbreakable shield.",
+      "values": ["duty", "order", "protection"]
+    },
+    {
+      "id": "hollowfang",
+      "name": "Hollowfang",
+      "motto": "The wound remembers.",
+      "color": "#9a6bb5",
+      "leader": "Ember-Prophet Zarah Cinder",
+      "capital": "Cinder Canyon",
+      "description": "Smugglers, mystics, and exiles who say the Veil was a cage. They listen to the Hollow, the voice inside the tear.",
+      "goal": "Bind the Veil to mortal hands and share its emberlight with the forgotten.",
+      "values": ["freedom", "memory", "cunning"]
+    },
+    {
+      "id": "stargazers",
+      "name": "Stargazers",
+      "motto": "We read what the sky remembers.",
+      "color": "#e3c16f",
+      "leader": "Sister Elowen Rime",
+      "capital": "Highwatch Monastery",
+      "description": "Scholars and seers who caused the Veilbreak while trying to end a winter. They seek atonement through knowledge.",
+      "goal": "Understand and restore the Veil in balance with the Ember Beyond.",
+      "values": ["wisdom", "restraint", "wonder"]
+    },
+    {
+      "id": "merchant_guild",
+      "name": "Merchant Guild",
+      "motto": "Every door has a price.",
+      "color": "#7fb98a",
+      "leader": "Guildmaster Cassian Vey",
+      "capital": "Pinewatch Market Ward",
+      "description": "Traders, brokers, and shippers who keep Vaelora supplied across broken roads. They believe prosperity can outlast any storm.",
+      "goal": "Control the Veilshard trade and rebuild the realm through commerce.",
+      "values": ["profit", "reliability", "leverage"]
+    }
+  ],
+  "relationship_matrix": {
+    "description": "Rows show how each faction feels about the columns. Values run from -100 (open war) to +100 (sworn allies).",
+    "factions": ["ironward", "hollowfang", "stargazers", "merchant_guild"],
+    "values": [
+      [100, -55, 25, 35],
+      [-55, 100, -20, 10],
+      [25, -20, 100, 15],
+      [35, 10, 15, 100]
+    ],
+    "descriptions": {
+      "ironward": {
+        "hollowfang": "Distrust: the Hollowfang shelters deserters and smugglers.",
+        "stargazers": "Respect: the Stargazers arm the wards.",
+        "merchant_guild": "Alliance of need: the Guild feeds the garrison."
+      },
+      "hollowfang": {
+        "stargazers": "Old grudge: the Stargazers made the wound and call it a mistake.",
+        "merchant_guild": "Uneasy trade: contraband moves through Guild docks.",
+        "ironward": "Cold standoff along the canyon pass."
+      },
+      "stargazers": {
+        "merchant_guild": "Patronage: the Guild funds the monastery library.",
+        "ironward": "Shared purpose: wards and watchfires.",
+        "hollowfang": "Guilt and suspicion on both sides."
+      },
+      "merchant_guild": {
+        "ironward": "Contracts for iron and grain.",
+        "hollowfang": "Quiet profits, loud denials.",
+        "stargazers": "Books, charts, and relics for sale."
+      }
+    }
+  }
+}

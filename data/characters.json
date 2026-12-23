@@ -1,0 +1,328 @@
+{
+  "major_characters": [
+    {
+      "id": "maren_voss",
+      "name": "Captain Maren Voss",
+      "faction": "ironward",
+      "role": "Captain of the Citadel Guard",
+      "settlement": "pinewatch",
+      "age": 41,
+      "description": "Ironbacked commander of Pinewatch. She speaks little and means all of it.",
+      "greeting": "Keep your hands where I can see them, wayfarer. The Citadel has enough ghosts already.",
+      "wish": "To see the shield of Pinewatch hold until the Hollow Noon passes.",
+      "secret": "She has not slept since the Veilshard surfaced in the market."
+    },
+    {
+      "id": "elowen_rime",
+      "name": "Sister Elowen Rime",
+      "faction": "stargazers",
+      "role": "Seer of Highwatch",
+      "settlement": "highwatch",
+      "age": 58,
+      "description": "A patient Stargazer with frost in her braid and a chart of the sky under her arm.",
+      "greeting": "You carry a shard of dawn. I can hear it humming from here.",
+      "wish": "To close the Veilbreak without repeating her order's old mistake.",
+      "secret": "She was an apprentice when the first engine cracked."
+    },
+    {
+      "id": "cassian_vey",
+      "name": "Guildmaster Cassian Vey",
+      "faction": "merchant_guild",
+      "role": "Guildmaster of Pinewatch",
+      "settlement": "pinewatch",
+      "age": 44,
+      "description": "Silk cuffs, ink-stained fingers, and a ledger for every friendship.",
+      "greeting": "Ah, a traveler with dust on his boots and gold in his future. Let us talk numbers.",
+      "wish": "To keep the realm's trade routes open, whatever the sky does.",
+      "secret": "He has been quietly buying every Veilshard he can find."
+    },
+    {
+      "id": "torren_ash",
+      "name": "Forgemaster Torren Ash",
+      "faction": "ironward",
+      "role": "Master of Forge Row",
+      "settlement": "pinewatch",
+      "age": 52,
+      "description": "A broad smith with a singed beard and a hammer that has rung for forty years.",
+      "greeting": "Mind the sparks. Steel forgives nothing, least of all a distracted arm.",
+      "wish": "To forge a ward that can hold the Veil Engine together.",
+      "secret": "His hinges and chains are quietly bought by the Hollowfang."
+    },
+    {
+      "id": "nyx_draven",
+      "name": "Nyx \"Whisper\" Draven",
+      "faction": "hollowfang",
+      "role": "Smuggler-Mistress of the Docks",
+      "settlement": "mistlake",
+      "age": 33,
+      "description": "A quick-eyed dockrunner who knows which boards creak and which officials sleep.",
+      "greeting": "Lower your voice. Sound carries over water, and so do secrets.",
+      "wish": "To keep Mistlake free of any flag.",
+      "secret": "She is the Hollowfang's chief courier on the lake."
+    },
+    {
+      "id": "sable_morrow",
+      "name": "Elder Sable Morrow",
+      "faction": "merchant_guild",
+      "role": "Elder of Mistlake Village",
+      "settlement": "mistlake",
+      "age": 66,
+      "description": "The village elder keeps a pipe, a strong tea, and the memory of every storm.",
+      "greeting": "Sit a moment, child. The lake has been restless since the moon turned red.",
+      "wish": "To keep Mistlake's families fed and its docks unspent by war.",
+      "secret": "She remembers the night the drowned road last rose."
+    },
+    {
+      "id": "kael_thornwood",
+      "name": "Ranger Kael Thornwood",
+      "faction": "ironward",
+      "role": "Warden-Ranger of the Wilds",
+      "settlement": "mistlake",
+      "age": 29,
+      "description": "A lean ranger in a weathered green cloak who trusts tracks more than people.",
+      "greeting": "Stop. Boots off the moss. Now, what are you doing out here at this hour?",
+      "wish": "To keep the forest roads safe for travelers.",
+      "secret": "He has tracked storm anomalies to the very foot of Highwatch."
+    },
+    {
+      "id": "zarah_cinder",
+      "name": "Ember-Prophet Zarah Cinder",
+      "faction": "hollowfang",
+      "role": "Prophet of the Canyon",
+      "settlement": "cinder",
+      "age": 39,
+      "description": "A canyon mystic with soot-marked arms and eyes that reflect firelight.",
+      "greeting": "The embers turned toward you before you crossed the ridge. That means something.",
+      "wish": "To open the Veil to all who were locked outside.",
+      "secret": "The Hollow answers her, but not gently."
+    },
+    {
+      "id": "orrin_vale",
+      "name": "Brother Orrin Vale",
+      "faction": "stargazers",
+      "role": "Keeper of the Highwatch Bell",
+      "settlement": "highwatch",
+      "age": 49,
+      "description": "A quiet monk who rings the bell each dusk and studies the echo for omens.",
+      "greeting": "Welcome to Highwatch. The wind here is honest; it tells you exactly how far you are from home.",
+      "wish": "To hear the bell ring clean once more.",
+      "secret": "He has been hiding a page of the Veilbreak Codex."
+    },
+    {
+      "id": "seraphine_dusk",
+      "name": "Lady Seraphine Dusk",
+      "faction": "hollowfang",
+      "role": "Tavern Keeper and Listener",
+      "settlement": "pinewatch",
+      "age": 36,
+      "description": "The keeper of the Lantern Gate tavern. She pours wine and collects secrets in equal measure.",
+      "greeting": "First cup is courtesy, second costs a story, and third costs the truth.",
+      "wish": "To see the Hollowfang enter Pinewatch without bloodshed.",
+      "secret": "Her tavern is where every faction's messengers drink."
+    },
+    {
+      "id": "tamsin_quickcoin",
+      "name": "Tamsin Quickcoin",
+      "faction": "merchant_guild",
+      "role": "Market Broker and Quartermaster",
+      "settlement": "pinewatch",
+      "age": 27,
+      "description": "A young broker who can price a rumor before it leaves your mouth.",
+      "greeting": "Buying or selling? Either way, I already know what you need.",
+      "wish": "To prove the Guild can rebuild the roads better than any army.",
+      "secret": "She keeps a second ledger for her own ambitions."
+    },
+    {
+      "id": "brannoch_stone",
+      "name": "Warden Brannoch Stone",
+      "faction": "ironward",
+      "role": "Warden of the Canyon Pass",
+      "settlement": "cinder",
+      "age": 47,
+      "description": "A scarred pass-warden who holds Cinder Canyon with ten soldiers and a stubborn gate.",
+      "greeting": "The pass is closed to folk who cannot say why they are on it.",
+      "wish": "To bring his garrison home before the Hollow Noon.",
+      "secret": "He has seen what walks in the canyon at night."
+    }
+  ],
+  "townsfolk_archetypes": [
+    {
+      "id": "market_vendor",
+      "name": "Market Vendor",
+      "factions": [
+        "merchant_guild"
+      ],
+      "lines": [
+        "Fresh bread and dried figs! Better than any soldier's biscuit.",
+        "The Guild says prices are steady. The Guild also sells the scales."
+      ]
+    },
+    {
+      "id": "citadel_guard",
+      "name": "Citadel Guard",
+      "factions": [
+        "ironward"
+      ],
+      "lines": [
+        "Move along. The wall is strong, but my patience is not.",
+        "Nothing gets through the gate that I have not counted twice."
+      ]
+    },
+    {
+      "id": "blacksmith_apprentice",
+      "name": "Forge Apprentice",
+      "factions": [
+        "ironward"
+      ],
+      "lines": [
+        "Watch the sparks! The master will have my hide if the bellows stall.",
+        "Every nail in the citadel was hammered on this street."
+      ]
+    },
+    {
+      "id": "fisher",
+      "name": "Lake Fisher",
+      "factions": [
+        "merchant_guild"
+      ],
+      "lines": [
+        "The lake gives less every week. The fish are swimming deeper.",
+        "When the mist stands still, do not take your boat out."
+      ]
+    },
+    {
+      "id": "dockhand",
+      "name": "Dockhand",
+      "factions": [
+        "hollowfang"
+      ],
+      "lines": [
+        "Heavy crates, light questions. That is how we work on the docks.",
+        "Something big brushed the pilings last night. I did not stay to ask its name."
+      ]
+    },
+    {
+      "id": "monk",
+      "name": "Highwatch Monk",
+      "factions": [
+        "stargazers"
+      ],
+      "lines": [
+        "The bell hears more than we do. I only pull the rope.",
+        "The sky is a book. We are still learning to read the torn pages."
+      ]
+    },
+    {
+      "id": "canyon_miner",
+      "name": "Canyon Miner",
+      "factions": [
+        "ironward"
+      ],
+      "lines": [
+        "The stone here sings when the ember wind blows. It is not a friendly song.",
+        "You can keep the canyon. I will take the shade and a good ale."
+      ]
+    },
+    {
+      "id": "wanderer",
+      "name": "Wanderer",
+      "factions": [],
+      "lines": [
+        "I walked from Highwatch to the lake in two days. The road felt longer than it looks.",
+        "They say the Veilshards are warm at night. I say leave them in the dark where they belong."
+      ]
+    },
+    {
+      "id": "merchant",
+      "name": "Bazaar Merchant",
+      "factions": [
+        "merchant_guild"
+      ],
+      "lines": [
+        "Silks from the eastern road, spices from the canyon. Best prices inside the Bazaar.",
+        "A full purse buys passage, friend. An empty one buys only advice."
+      ]
+    },
+    {
+      "id": "farmer",
+      "name": "Riverfront Farmer",
+      "factions": [
+        "merchant_guild",
+        "ironward"
+      ],
+      "lines": [
+        "The wheat is tall this year. The windmills never stop turning.",
+        "Rain is good for the fields and hard on the roof. Mind your footing."
+      ]
+    },
+    {
+      "id": "street_patrol",
+      "name": "Street Patrol",
+      "factions": [
+        "ironward"
+      ],
+      "lines": [
+        "Keep moving and keep your blade sheathed inside the walls.",
+        "I walk the ring from the Bazaar to the Harbor. All quiet so far."
+      ]
+    },
+    {
+      "id": "tavern_patron",
+      "name": "Tavern Patron",
+      "factions": [
+        "merchant_guild",
+        ""
+      ],
+      "lines": [
+        "One more cup before the night watch calls.",
+        "Have you heard the one about the Veilshard and the mule?"
+      ]
+    },
+    {
+      "id": "noble_servant",
+      "name": "Noble Servant",
+      "factions": [
+        "merchant_guild",
+        "stargazers"
+      ],
+      "lines": [
+        "The Terraces keep their lamps lit late. The clock tower never sleeps.",
+        "I serve the manor on the upper terrace. Please do not wake the lord."
+      ]
+    },
+    {
+      "id": "stablehand",
+      "name": "Stablehand",
+      "factions": [
+        "merchant_guild",
+        "ironward"
+      ],
+      "lines": [
+        "The horses know a storm before the sky does.",
+        "Fresh straw, clean water, and a quiet word. That is all it takes."
+      ]
+    },
+    {
+      "id": "teamster",
+      "name": "Road Teamster",
+      "factions": [
+        "merchant_guild"
+      ],
+      "lines": [
+        "Wagons roll at dawn. The bridges are the only safe crossing over the canal.",
+        "Every road out of Pinewatch carries a story and a crate."
+      ]
+    },
+    {
+      "id": "carpenter",
+      "name": "Slum Carpenter",
+      "factions": [
+        "ironward"
+      ],
+      "lines": [
+        "Timber Ward is tight stacked, but the beams hold.",
+        "A nail here, a board there. The alleys grow taller every season."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,172 @@
+[gd_scene load_steps=20 format=3]
+
+[ext_resource type="Script" path="res://scripts/TimeOfDayManager.gd" id="1_tod"]
+[ext_resource type="Script" path="res://scripts/WorldGenerator.gd" id="2_world"]
+[ext_resource type="Script" path="res://scripts/PropScatter.gd" id="3_props"]
+[ext_resource type="Script" path="res://scripts/WeatherSystem.gd" id="4_weather"]
+[ext_resource type="Script" path="res://scripts/PlayerController.gd" id="5_player"]
+[ext_resource type="Script" path="res://scripts/HUD.gd" id="6_hud"]
+[ext_resource type="Shader" path="res://shaders/water_realistic.gdshader" id="7_water"]
+[ext_resource type="Script" path="res://scripts/NarrativeManager.gd" id="8_narrative"]
+[ext_resource type="Script" path="res://scripts/CityGenerator.gd" id="9_city"]
+[ext_resource type="Script" path="res://scripts/NPCManager.gd" id="10_npcs"]
+[ext_resource type="Script" path="res://scripts/DialogueUI.gd" id="11_dialogue"]
+[ext_resource type="Script" path="res://scripts/QuestLogUI.gd" id="12_questlog"]
+[ext_resource type="Script" path="res://scripts/WorldMapUI.gd" id="13_worldmap"]
+[ext_resource type="Script" path="res://scripts/EnemyManager.gd" id="14_enemy"]
+[ext_resource type="Script" path="res://scripts/MainMenu.gd" id="15_menu"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_water"]
+resource_local_to_scene = true
+shader = ExtResource("7_water")
+shader_parameter/shallow_color = Color(0.12, 0.5, 0.48, 1)
+shader_parameter/deep_color = Color(0.025, 0.19, 0.33, 1)
+shader_parameter/foam_color = Color(0.9, 0.95, 0.97, 1)
+shader_parameter/wave_scale = 1.0
+shader_parameter/wave_speed = 1.0
+shader_parameter/wave_strength = 1.0
+shader_parameter/foam_width = 2.0
+shader_parameter/depth_tint_distance = 3.8
+shader_parameter/roughness_min = 0.07
+shader_parameter/roughness_max = 0.26
+shader_parameter/wetness = 0.0
+shader_parameter/rain_amount = 0.0
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_water"]
+size = Vector2(1900, 1900)
+subdivide_width = 96
+subdivide_depth = 96
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
+radius = 0.36
+height = 1.8
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_camera"]
+radius = 0.32
+
+[node name="Main" type="Node3D"]
+
+[node name="TimeOfDay" type="Node3D" parent="."]
+script = ExtResource("1_tod")
+
+[node name="Sun" type="DirectionalLight3D" parent="TimeOfDay"]
+light_color = Color(1, 0.94, 0.84, 1)
+light_energy = 1.4
+light_specular = 1.0
+light_volumetric_fog_energy = 1.6
+shadow_enabled = true
+shadow_bias = 0.06
+shadow_normal_bias = 1.2
+shadow_blur = 1.2
+directional_shadow_mode = 2
+directional_shadow_split_1 = 0.08
+directional_shadow_split_2 = 0.24
+directional_shadow_split_3 = 0.52
+directional_shadow_blend_splits = true
+directional_shadow_fade_start = 0.85
+directional_shadow_max_distance = 240.0
+directional_shadow_pancake_size = 24.0
+light_angular_distance = 0.6
+
+[node name="Moon" type="DirectionalLight3D" parent="TimeOfDay"]
+light_color = Color(0.56, 0.69, 1, 1)
+light_energy = 0.0
+light_specular = 0.7
+light_volumetric_fog_energy = 0.8
+shadow_enabled = true
+shadow_bias = 0.08
+shadow_normal_bias = 1.4
+shadow_blur = 1.8
+directional_shadow_mode = 2
+directional_shadow_split_1 = 0.12
+directional_shadow_split_2 = 0.35
+directional_shadow_split_3 = 0.68
+directional_shadow_blend_splits = true
+directional_shadow_max_distance = 130.0
+light_angular_distance = 1.2
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="TimeOfDay"]
+
+[node name="Narrative" type="Node" parent="."]
+script = ExtResource("8_narrative")
+
+[node name="Terrain" type="Node3D" parent="."]
+script = ExtResource("2_world")
+
+[node name="Water" type="MeshInstance3D" parent="."]
+material_override = SubResource("ShaderMaterial_water")
+mesh = SubResource("PlaneMesh_water")
+cast_shadow = 0
+
+[node name="Props" type="Node3D" parent="."]
+script = ExtResource("3_props")
+
+[node name="City" type="Node3D" parent="."]
+script = ExtResource("9_city")
+
+[node name="Weather" type="Node3D" parent="."]
+script = ExtResource("4_weather")
+
+[node name="NPCs" type="Node3D" parent="."]
+script = ExtResource("10_npcs")
+
+[node name="Enemies" type="Node3D" parent="."]
+script = ExtResource("14_enemy")
+
+[node name="Player" type="CharacterBody3D" parent="." groups=["player"]]
+collision_layer = 2
+collision_mask = 1
+floor_max_angle = 0.872665
+floor_snap_length = 0.4
+floor_constant_speed = true
+script = ExtResource("5_player")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Player"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_player")
+
+[node name="Avatar" type="Node3D" parent="Player"]
+
+[node name="CameraPivot" type="Node3D" parent="Player"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, 0)
+
+[node name="SpringArm3D" type="SpringArm3D" parent="Player/CameraPivot"]
+collision_mask = 1
+shape = SubResource("SphereShape3D_camera")
+spring_length = 5.6
+margin = 0.2
+
+[node name="Camera3D" type="Camera3D" parent="Player/CameraPivot/SpringArm3D"]
+current = true
+fov = 68.0
+near = 0.08
+far = 2400.0
+
+[node name="Headlamp" type="SpotLight3D" parent="Player"]
+visible = false
+light_color = Color(1, 0.86, 0.68, 1)
+light_energy = 5.0
+light_specular = 1.2
+light_volumetric_fog_energy = 1.8
+shadow_enabled = true
+shadow_bias = 0.06
+shadow_blur = 1.2
+spot_range = 32.0
+spot_attenuation = 0.9
+spot_angle = 30.0
+spot_angle_attenuation = 1.1
+
+[node name="HUD" type="CanvasLayer" parent="."]
+script = ExtResource("6_hud")
+
+[node name="DialogueUI" type="CanvasLayer" parent="."]
+script = ExtResource("11_dialogue")
+
+[node name="QuestLogUI" type="CanvasLayer" parent="."]
+script = ExtResource("12_questlog")
+
+[node name="WorldMapUI" type="CanvasLayer" parent="."]
+script = ExtResource("13_worldmap")
+
+[node name="MainMenu" type="CanvasLayer" parent="."]
+script = ExtResource("15_menu")

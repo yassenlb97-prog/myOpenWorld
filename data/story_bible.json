@@ -1,0 +1,75 @@
+{
+  "title": "Vaelora: The Veilbreak",
+  "world": "Vaelora",
+  "tagline": "Four powers. One torn sky. A wayfarer with a shard of dawn.",
+  "lore": "Vaelora is a lake-and-mountain realm held between the mortal world and the Ember Beyond by the Veil, an ancient luminous barrier woven by the first Stargazers. Three centuries ago the Veil tore in an event called the Veilbreak. The wound never closed. Seasons drift, storms walk on legs, and embers fall upward on windless nights. The Veilshards, crystal fragments of the broken barrier, are scattered across the realm. Whoever gathers them can mend the Veil, command it, open it, or sell it.",
+  "the_veilbreak": {
+    "year": "300 years before the story",
+    "cause": "The Stargazers tried to draw the light of the Ember Beyond through the Veil to end a long winter. The engine cracked under the weight of the sky.",
+    "aftermath": "Storm anomalies, roaming beasts, and the awakening of the Hollowfang. The four factions formed around competing answers to the wound.",
+    "current_omen": "An eclipse called the Hollow Noon approaches. At its peak the Veil can be rewritten forever."
+  },
+  "magic": "Emberlight: warmth drawn from the Veil. Stargazers read it, Ironward forges it into wards, Hollowfang drinks it, and the Merchant Guild prices it.",
+  "acts": [
+    {
+      "act": 1,
+      "title": "Embers of the Lake",
+      "summary": "A quiet crossing becomes a summons. Mistlake Village sends the wayfarer to Pinewatch Citadel, where the first Veilshard has surfaced in the market's ledgers and where the old roads begin to burn.",
+      "key_locations": ["Mistlake Village", "Pinewatch Citadel", "Mist Lake"]
+    },
+    {
+      "act": 2,
+      "title": "The Iron Road",
+      "summary": "The Ironward opens its gates. The wayfarer walks the forge road to Cinder Canyon, carrying a sealed decree and learning that the Wardens' shield is failing from the inside.",
+      "key_locations": ["Pinewatch Citadel", "Forge Row", "Cinder Canyon"]
+    },
+    {
+      "act": 3,
+      "title": "Whispers in the Hollow",
+      "summary": "In Cinder Canyon an Ember-Prophet names the Hollowfang's price. The trail goes to the lakeside docks, into a tavern, and up the monastery stairs, where bells ring with no hands to pull them.",
+      "key_locations": ["Cinder Canyon", "Mistlake Docks", "Pinewatch Lantern Gate", "Highwatch Monastery"]
+    },
+    {
+      "act": 4,
+      "title": "The Crown of Cinders",
+      "summary": "The Veilbreak Codex is rebuilt. The factions turn from arguments to armies as storm anomalies gather over the canyon and the drowned road rises from Mist Lake.",
+      "key_locations": ["Highwatch Monastery", "Mistlake Village", "Cinder Canyon", "Mist Lake"]
+    },
+    {
+      "act": 5,
+      "title": "The Veil's Dawn",
+      "summary": "With the Hollow Noon hours away, the wayfarer unites the citadel's shield, the guild's network, the Hollowfang's ember song, and the Stargazers' final rite. At the summit above Highwatch, the broken sky asks what comes next.",
+      "key_locations": ["Highwatch Monastery", "Pinewatch Citadel", "Cinder Canyon", "The Veil Engine"]
+    }
+  ],
+  "locations": [
+    {
+      "id": "pinewatch",
+      "name": "Pinewatch Citadel",
+      "description": "A walled city of seven districts inside its outer ring: Citadel Keep, Merchant Bazaar Quarter (the old Market Ward), Forge Row, Riverfront Mill & Farms, Noble Terraces, Timber Ward & Slums, and Harbor Lighthouse & Docks (the old Lantern Gate). Home of the Ironward high command and the Merchant Guild exchange.",
+      "districts": ["Citadel Keep", "Market Ward", "Forge Row", "Timber Ward", "Lantern Gate"]
+    },
+    {
+      "id": "mistlake",
+      "name": "Mistlake Village",
+      "description": "A stilt-and-timber village on the western shore of Mist Lake. Its docks feed the citadel and hide the Hollowfang's quietest couriers."
+    },
+    {
+      "id": "cinder",
+      "name": "Cinder Canyon",
+      "description": "A dry red gorge where ember winds carve the stone. Ironward Wardens hold the pass while Hollowfang prophets listen to the fire."
+    },
+    {
+      "id": "highwatch",
+      "name": "Highwatch Monastery",
+      "description": "A wind-cut abbey on the highest shoulder of the mountain ring. The Stargazers keep the bell, the library, and the oldest map of the Veil."
+    },
+    {
+      "id": "mistle",
+      "name": "Mist Lake",
+      "description": "A broad, cold lake in the basin ahead of the spawn clearing. Docks, drowned ruins, and a road that only appears in storms."
+    }
+  ],
+  "factions": ["Ironward", "Hollowfang", "Stargazers", "Merchant Guild"],
+  "endings": ["Dawn of the Wardens", "The Hollow Crown", "The Stargazer's Ascension", "The Guild's New Age"]
+}

@@ -1,0 +1,19 @@
+# Godot cache and imported files
+.godot/
+*.translation
+
+# Local build packages and uploaded archives
+my-open-world.zip
+.cloud-attachments/
+
+# Secrets and local environment
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.pfx
+
+# OS and editor files
+.DS_Store
+Thumbs.db

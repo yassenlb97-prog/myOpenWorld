@@ -1,0 +1,1123 @@
+{
+  "meta": {
+    "title": "Vaelora: The Veilbreak Quest Compendium",
+    "main_quest_count": 21,
+    "side_quest_count": 15,
+    "faction_quest_count": 12,
+    "ending_count": 4,
+    "total_quests": 48
+  },
+  "main_quests": [
+    {
+      "id": "main_01",
+      "title": "Smoke Over Pinewatch",
+      "act": 1,
+      "type": "main",
+      "giver": "sable_morrow",
+      "turn_in": "maren_voss",
+      "faction": "merchant_guild",
+      "reputation_reward": 3,
+      "summary": "A rider from Pinewatch brought news of a glowing shard in the market. Elder Sable asks you to carry her seal to Captain Voss at the citadel.",
+      "objectives": [
+        "Speak with Elder Sable Morrow in Mistlake Village",
+        "Follow the dirt road east to Pinewatch Citadel",
+        "Deliver the village seal to Captain Maren Voss at the keep"
+      ],
+      "rewards": {
+        "gold": 40,
+        "xp": 100
+      },
+      "act_required": 1,
+      "next": "main_02",
+      "ending_choice": false
+    },
+    {
+      "id": "main_02",
+      "title": "The Market's Missing Ledger",
+      "act": 1,
+      "type": "main",
+      "giver": "maren_voss",
+      "turn_in": "cassian_vey",
+      "faction": "ironward",
+      "reputation_reward": 3,
+      "summary": "Voss needs the Guild's cargo ledger before she can act. Cassian Vey is stalling, and Tamsin Quickcoin knows why.",
+      "objectives": [
+        "Question Guildmaster Cassian Vey in the Market Ward",
+        "Inspect the missing cargo entries",
+        "Return the sealed ledger to Cassian Vey"
+      ],
+      "rewards": {
+        "gold": 55,
+        "xp": 130
+      },
+      "act_required": 1,
+      "next": "main_03",
+      "ending_choice": false
+    },
+    {
+      "id": "main_03",
+      "title": "Tracks Beyond the Wall",
+      "act": 1,
+      "type": "main",
+      "giver": "cassian_vey",
+      "turn_in": "kael_thornwood",
+      "faction": "merchant_guild",
+      "reputation_reward": 3,
+      "summary": "A Guild wagon vanished on the road west of the citadel. The Guildmaster pays well for answers. Ranger Kael Thornwood already has tracks.",
+      "objectives": [
+        "Find Kael Thornwood west of Pinewatch",
+        "Read the trail marks",
+        "Report the raider camp's location to Kael"
+      ],
+      "rewards": {
+        "gold": 60,
+        "xp": 150
+      },
+      "act_required": 1,
+      "next": "main_04",
+      "ending_choice": false
+    },
+    {
+      "id": "main_04",
+      "title": "The Seer's Summons",
+      "act": 1,
+      "type": "main",
+      "giver": "kael_thornwood",
+      "turn_in": "elowen_rime",
+      "faction": "stargazers",
+      "reputation_reward": 4,
+      "summary": "Kael found a star-marked summons among the raiders. Highwatch Monastery is calling, and the road climbs into the snow.",
+      "objectives": [
+        "Climb the northern trail toward Highwatch",
+        "Enter Highwatch Monastery",
+        "Present the summons to Sister Elowen Rime"
+      ],
+      "rewards": {
+        "gold": 70,
+        "xp": 180
+      },
+      "act_required": 1,
+      "next": "main_05",
+      "ending_choice": false
+    },
+    {
+      "id": "main_05",
+      "title": "Iron Road",
+      "act": 2,
+      "type": "main",
+      "giver": "elowen_rime",
+      "turn_in": "maren_voss",
+      "faction": "ironward",
+      "reputation_reward": 4,
+      "summary": "Elowen believes the first Veilshard is moving toward Pinewatch. She sends you back down the mountain to warn Captain Voss.",
+      "objectives": [
+        "Descend from Highwatch",
+        "Report the Veilshard's movement to Maren Voss",
+        "Accept the Ironward escort writ"
+      ],
+      "rewards": {
+        "gold": 75,
+        "xp": 200
+      },
+      "act_required": 1,
+      "next": "main_06",
+      "ending_choice": false
+    },
+    {
+      "id": "main_06",
+      "title": "Forge of the Ironward",
+      "act": 2,
+      "type": "main",
+      "giver": "maren_voss",
+      "turn_in": "torren_ash",
+      "faction": "ironward",
+      "reputation_reward": 4,
+      "summary": "A ward fails when its anchor is impure. Voss sends you to Forgemaster Torren Ash to secure the citadel's shield ingots.",
+      "objectives": [
+        "Visit Forge Row",
+        "Ask Torren Ash about the failing ward",
+        "Recover the pure iron order"
+      ],
+      "rewards": {
+        "gold": 80,
+        "xp": 220
+      },
+      "act_required": 1,
+      "next": "main_07",
+      "ending_choice": false
+    },
+    {
+      "id": "main_07",
+      "title": "Coin and Cinder",
+      "act": 2,
+      "type": "main",
+      "giver": "torren_ash",
+      "turn_in": "tamsin_quickcoin",
+      "faction": "merchant_guild",
+      "reputation_reward": 4,
+      "summary": "The pure iron was bought and paid for by someone else. Tamsin Quickcoin can trace the buyer, for a price.",
+      "objectives": [
+        "Meet Tamsin Quickcoin in the Market Ward",
+        "Trace the forged purchase order",
+        "Return the buyer's name to Tamsin"
+      ],
+      "rewards": {
+        "gold": 85,
+        "xp": 240
+      },
+      "act_required": 1,
+      "next": "main_08",
+      "ending_choice": false
+    },
+    {
+      "id": "main_08",
+      "title": "Pass of Ash",
+      "act": 2,
+      "type": "main",
+      "giver": "tamsin_quickcoin",
+      "turn_in": "brannoch_stone",
+      "faction": "ironward",
+      "reputation_reward": 5,
+      "summary": "The buyer's seal came from Cinder Canyon. Warden Brannoch Stone controls the pass and does not like visitors.",
+      "objectives": [
+        "Travel east to Cinder Canyon",
+        "Present Tamsin's waybill at the pass gate",
+        "Report to Warden Brannoch Stone"
+      ],
+      "rewards": {
+        "gold": 95,
+        "xp": 270
+      },
+      "act_required": 1,
+      "next": "main_09",
+      "ending_choice": false
+    },
+    {
+      "id": "main_09",
+      "title": "The Cinder Oracle",
+      "act": 3,
+      "type": "main",
+      "giver": "brannoch_stone",
+      "turn_in": "zarah_cinder",
+      "faction": "hollowfang",
+      "reputation_reward": 5,
+      "summary": "Brannoch says an Ember-Prophet has been asking for you by name. Find Zarah Cinder at the canyon heart.",
+      "objectives": [
+        "Follow the ember trail into the canyon",
+        "Speak with Ember-Prophet Zarah Cinder",
+        "Hear the Hollow's prophecy"
+      ],
+      "rewards": {
+        "gold": 100,
+        "xp": 300
+      },
+      "act_required": 1,
+      "next": "main_10",
+      "ending_choice": false
+    },
+    {
+      "id": "main_10",
+      "title": "Whispers on the Water",
+      "act": 3,
+      "type": "main",
+      "giver": "zarah_cinder",
+      "turn_in": "nyx_draven",
+      "faction": "hollowfang",
+      "reputation_reward": 5,
+      "summary": "Zarah claims a fragment of the Veil was carried to the lake. Nyx Draven at the Mistlake docks knows which boat took it.",
+      "objectives": [
+        "Return west to Mistlake Village",
+        "Find Nyx Draven at the docks",
+        "Learn the courier's route"
+      ],
+      "rewards": {
+        "gold": 105,
+        "xp": 320
+      },
+      "act_required": 1,
+      "next": "main_11",
+      "ending_choice": false
+    },
+    {
+      "id": "main_11",
+      "title": "The Hollowfang Pact",
+      "act": 3,
+      "type": "main",
+      "giver": "nyx_draven",
+      "turn_in": "seraphine_dusk",
+      "faction": "hollowfang",
+      "reputation_reward": 6,
+      "summary": "Nyx will open the lake road if you carry her token to Lady Seraphine Dusk, keeper of the Lantern Gate tavern in Pinewatch.",
+      "objectives": [
+        "Carry Nyx's token to Pinewatch",
+        "Enter the Lantern Gate tavern",
+        "Deliver the token to Seraphine Dusk"
+      ],
+      "rewards": {
+        "gold": 110,
+        "xp": 340
+      },
+      "act_required": 1,
+      "next": "main_12",
+      "ending_choice": false
+    },
+    {
+      "id": "main_12",
+      "title": "Bells in the Dark",
+      "act": 3,
+      "type": "main",
+      "giver": "seraphine_dusk",
+      "turn_in": "orrin_vale",
+      "faction": "stargazers",
+      "reputation_reward": 6,
+      "summary": "The tavern's bells rang at midnight with no bell-ringer in sight. Seraphine sends you to Highwatch, where Brother Orrin keeps the oldest bell.",
+      "objectives": [
+        "Climb to Highwatch Monastery",
+        "Find Brother Orrin Vale at the bell tower",
+        "Compare the midnight omen with Orrin's bell"
+      ],
+      "rewards": {
+        "gold": 120,
+        "xp": 370
+      },
+      "act_required": 1,
+      "next": "main_13",
+      "ending_choice": false
+    },
+    {
+      "id": "main_13",
+      "title": "The Veilbreak Codex",
+      "act": 4,
+      "type": "main",
+      "giver": "orrin_vale",
+      "turn_in": "elowen_rime",
+      "faction": "stargazers",
+      "reputation_reward": 6,
+      "summary": "Orrin reveals a hidden page of the Veilbreak Codex. Sister Elowen must read the missing half before the Hollow Noon.",
+      "objectives": [
+        "Bring the hidden page to Sister Elowen",
+        "Decode the 300-year-old rite",
+        "Tell Elowen what the Codex demands"
+      ],
+      "rewards": {
+        "gold": 130,
+        "xp": 400
+      },
+      "act_required": 1,
+      "next": "main_14",
+      "ending_choice": false
+    },
+    {
+      "id": "main_14",
+      "title": "Shards of the Veil",
+      "act": 4,
+      "type": "main",
+      "giver": "elowen_rime",
+      "turn_in": "sable_morrow",
+      "faction": "merchant_guild",
+      "reputation_reward": 5,
+      "summary": "Three Veilshards are needed for the rite. Elder Sable has guarded one in Mistlake since the last red moon.",
+      "objectives": [
+        "Descend to Mistlake Village",
+        "Convince Elder Sable to release the lake shard",
+        "Deliver the shard to Elowen's circle"
+      ],
+      "rewards": {
+        "gold": 135,
+        "xp": 420
+      },
+      "act_required": 1,
+      "next": "main_15",
+      "ending_choice": false
+    },
+    {
+      "id": "main_15",
+      "title": "The Drowned Road",
+      "act": 4,
+      "type": "main",
+      "giver": "sable_morrow",
+      "turn_in": "kael_thornwood",
+      "faction": "ironward",
+      "reputation_reward": 5,
+      "summary": "Sable remembers the drowned road rising from Mist Lake. Kael Thornwood has watched something move along it at dusk.",
+      "objectives": [
+        "Meet Kael Thornwood at the lake's western shore",
+        "Walk the drowned road at dusk",
+        "Escape the Mist with Kael"
+      ],
+      "rewards": {
+        "gold": 140,
+        "xp": 440
+      },
+      "act_required": 1,
+      "next": "main_16",
+      "ending_choice": false
+    },
+    {
+      "id": "main_16",
+      "title": "Storm over Cinder Canyon",
+      "act": 4,
+      "type": "main",
+      "giver": "kael_thornwood",
+      "turn_in": "zarah_cinder",
+      "faction": "hollowfang",
+      "reputation_reward": 5,
+      "summary": "A Veil Gale is tearing the canyon apart, and Zarah is standing in its eye. Kael cannot follow you into the storm.",
+      "objectives": [
+        "Cross the ridge to Cinder Canyon",
+        "Calm the storm with Zarah's ember song",
+        "Return to Zarah Cinder"
+      ],
+      "rewards": {
+        "gold": 150,
+        "xp": 480
+      },
+      "act_required": 1,
+      "next": "main_17",
+      "ending_choice": false
+    },
+    {
+      "id": "main_17",
+      "title": "The Last Stargazer",
+      "act": 5,
+      "type": "main",
+      "giver": "zarah_cinder",
+      "turn_in": "orrin_vale",
+      "faction": "stargazers",
+      "reputation_reward": 6,
+      "summary": "Zarah gives you the ember key. The final rite needs the Highwatch bell, one living Stargazer, and a shard of dawn.",
+      "objectives": [
+        "Climb to Highwatch Monastery",
+        "Give Orrin the ember key",
+        "Prepare the bell for the Hollow Noon"
+      ],
+      "rewards": {
+        "gold": 160,
+        "xp": 520
+      },
+      "act_required": 1,
+      "next": "main_18",
+      "ending_choice": false
+    },
+    {
+      "id": "main_18",
+      "title": "Shields at Dawn",
+      "act": 5,
+      "type": "main",
+      "giver": "orrin_vale",
+      "turn_in": "maren_voss",
+      "faction": "ironward",
+      "reputation_reward": 6,
+      "summary": "The Ironward must hold the mountain road while the rite begins. Maren Voss is gathering every shield she has left.",
+      "objectives": [
+        "Return to Pinewatch Citadel",
+        "Rally the Ironward at the keep",
+        "Confirm the shield line with Maren Voss"
+      ],
+      "rewards": {
+        "gold": 170,
+        "xp": 560
+      },
+      "act_required": 1,
+      "next": "main_19",
+      "ending_choice": false
+    },
+    {
+      "id": "main_19",
+      "title": "The Guild's Reckoning",
+      "act": 5,
+      "type": "main",
+      "giver": "maren_voss",
+      "turn_in": "cassian_vey",
+      "faction": "merchant_guild",
+      "reputation_reward": 6,
+      "summary": "The citadel needs grain, iron, and bandages before the eclipse. Cassian Vey holds the final ledger.",
+      "objectives": [
+        "Meet Cassian Vey in the Market Ward",
+        "Settle the Guild's debt to the citadel",
+        "Collect the Guild's Veilshard"
+      ],
+      "rewards": {
+        "gold": 175,
+        "xp": 580
+      },
+      "act_required": 1,
+      "next": "main_20",
+      "ending_choice": false
+    },
+    {
+      "id": "main_20",
+      "title": "The Veil Engine",
+      "act": 5,
+      "type": "main",
+      "giver": "cassian_vey",
+      "turn_in": "elowen_rime",
+      "faction": "stargazers",
+      "reputation_reward": 6,
+      "summary": "The last piece is Elowen's engine. It waits on Highwatch, pointed at the torn sky, humming with the coming eclipse.",
+      "objectives": [
+        "Travel to Highwatch with the final shard",
+        "Help Elowen Rime tune the Veil Engine",
+        "Stand ready for the Hollow Noon"
+      ],
+      "rewards": {
+        "gold": 185,
+        "xp": 620
+      },
+      "act_required": 1,
+      "next": "main_21",
+      "ending_choice": false
+    },
+    {
+      "id": "main_21",
+      "title": "The Veil's Dawn",
+      "act": 5,
+      "type": "main",
+      "giver": "elowen_rime",
+      "turn_in": "orrin_vale",
+      "faction": "stargazers",
+      "reputation_reward": 8,
+      "summary": "The Hollow Noon is here. The engine is open. Every faction waits to hear which future you will choose for Vaelora.",
+      "objectives": [
+        "Speak with Brother Orrin Vale before the engine",
+        "Choose who will shape the Veil",
+        "Witness the first dawn of the new age"
+      ],
+      "rewards": {
+        "gold": 250,
+        "xp": 900
+      },
+      "act_required": 1,
+      "next": "",
+      "ending_choice": true
+    }
+  ],
+  "side_quests": [
+    {
+      "id": "side_01",
+      "title": "Lost Goat of Mistlake",
+      "act": 1,
+      "type": "side",
+      "giver": "sable_morrow",
+      "turn_in": "sable_morrow",
+      "faction": "",
+      "reputation_reward": 2,
+      "summary": "A prize nanny goat wandered onto the dock road before dawn. Bring her home before the evening mist.",
+      "objectives": [
+        "Search the shore near Mistlake Village",
+        "Lead the goat back to Elder Sable"
+      ],
+      "rewards": {
+        "gold": 20,
+        "xp": 50
+      },
+      "act_required": 1,
+      "next": "",
+      "ending_choice": false
+    },
+    {
+      "id": "side_02",
+      "title": "A Loaf for the Watch",
+      "act": 1,
+      "type": "side",
+      "giver": "tamsin_quickcoin",
+      "turn_in": "maren_voss",
+      "faction": "",
+      "reputation_reward": 2,
+      "summary": "The gate guards have eaten nothing but hardtack for three days. Tamsin will pay for fresh bread from the market.",
+      "objectives": [
+        "Buy bread from a market stall",
+        "Deliver the bread to the citadel gate guards"
+      ],
+      "rewards": {
+        "gold": 25,
+        "xp": 60
+      },
+      "act_required": 1,
+      "next": "",
+      "ending_choice": false
+    },
+    {
+      "id": "side_03",
+      "title": "Pilings and Ropes",
+      "act": 1,
+      "type": "side",
+      "giver": "nyx_draven",
+      "turn_in": "nyx_draven",
+      "faction": "",
+      "reputation_reward": 2,
+      "summary": "Two dock pilings are loose and the evening boat still needs to tie up.",
+      "objectives": [
+        "Inspect the Mistlake docks",
+        "Repair the loose mooring ropes"
+      ],
+      "rewards": {
+        "gold": 30,
+        "xp": 70
+      },
+      "act_required": 1,
+      "next": "",
+      "ending_choice": false
+    },
+    {
+      "id": "side_04",
+      "title": "The Bell's Missing Clapper",
+      "act": 1,
+      "type": "side",
+      "giver": "orrin_vale",
+      "turn_in": "orrin_vale",
+      "faction": "",
+      "reputation_reward": 2,
+      "summary": "Highwatch's great bell rings dull. Orrin suspects the clapper was carried off by the wind.",
+      "objectives": [
+        "Search the Highwatch courtyard",
+        "Bring the clapper back to Brother Orrin"
+      ],
+      "rewards": {
+        "gold": 35,
+        "xp": 80
+      },
+      "act_required": 1,
+      "next": "",
+      "ending_choice": false
+    },
+    {
+      "id": "side_05",
+      "title": "Forge Bells",
+      "act": 2,
+      "type": "side",
+      "giver": "torren_ash",
+      "turn_in": "torren_ash",
+      "faction": "",
+      "reputation_reward": 2,
+      "summary": "The forge needs new bellows weights before the shield can be quenched.",
+      "objectives": [
+        "Find the old iron weights in Forge Row",
+        "Deliver them to Torren Ash"
+      ],
+      "rewards": {
+        "gold": 40,
+        "xp": 90
+      },
+      "act_required": 2,
+      "next": "",
+      "ending_choice": false
+    },
+    {
+      "id": "side_06",
+      "title": "The Hermit's Tea",
+      "act": 2,
+      "type": "side",
+      "giver": "seraphine_dusk",
+      "turn_in": "seraphine_dusk",
+      "faction": "",
+      "reputation_reward": 2,
+      "summary": "Lady Seraphine has run out of her favorite canyon-leaf tea.",
+      "objectives": [
+        "Visit the Lantern Gate tavern",
+        "Fetch the tea tin Seraphine ordered"
+      ],
+      "rewards": {
+        "gold": 25,
+        "xp": 70
+      },
+      "act_required": 2,
+      "next": "",
+      "ending_choice": false
+    },
+    {
+      "id": "side_07",
+      "title": "A Map with No North",
+      "act": 2,
+      "type": "side",
+      "giver": "cassian_vey",
+      "turn_in": "cassian_vey",
+      "faction": "",
+      "reputation_reward": 2,
+      "summary": "A Guild cartographer sold a map with the compass reversed. Cassian wants it corrected.",
+      "objectives": [
+        "Check the map in the Market Ward",
+        "Return the corrected map to Cassian Vey"
+      ],
+      "rewards": {
+        "gold": 35,
+        "xp": 85
+      },
+      "act_required": 2,
+      "next": "",
+      "ending_choice": false
+    },
+    {
+      "id": "side_08",
+      "title": "Wolf Signs on the Road",
+      "act": 2,
+      "type": "side",
+      "giver": "kael_thornwood",
+      "turn_in": "kael_thornwood",
+      "faction": "",
+      "reputation_reward": 2,
+      "summary": "Wolves are moving closer to the western road. Kael needs their signs counted.",
+      "objectives": [
+        "Count wolf tracks along the forest road",
+        "Report to Kael Thornwood"
+      ],
+      "rewards": {
+        "gold": 40,
+        "xp": 95
+      },
+      "act_required": 2,
+      "next": "",
+      "ending_choice": false
+    },
+    {
+      "id": "side_09",
+      "title": "Canyon Water Run",
+      "act": 3,
+      "type": "side",
+      "giver": "brannoch_stone",
+      "turn_in": "brannoch_stone",
+      "faction": "",
+      "reputation_reward": 2,
+      "summary": "The canyon well ran dry. Brannoch needs water carried to the pass watch.",
+      "objectives": [
+        "Fill a canteen at the Mistlake shore",
+        "Bring water to Warden Brannoch Stone"
+      ],
+      "rewards": {
+        "gold": 40,
+        "xp": 100
+      },
+      "act_required": 3,
+      "next": "",
+      "ending_choice": false
+    },
+    {
+      "id": "side_10",
+      "title": "Embers for the Prophet",
+      "act": 3,
+      "type": "side",
+      "giver": "zarah_cinder",
+      "turn_in": "zarah_cinder",
+      "faction": "",
+      "reputation_reward": 2,
+      "summary": "Zarah needs a handful of cold embers from the canyon floor for her rites.",
+      "objectives": [
+        "Gather cold embers along the canyon trails",
+        "Deliver them to Zarah Cinder"
+      ],
+      "rewards": {
+        "gold": 45,
+        "xp": 110
+      },
+      "act_required": 3,
+      "next": "",
+      "ending_choice": false
+    },
+    {
+      "id": "side_11",
+      "title": "The Drowned Bell",
+      "act": 3,
+      "type": "side",
+      "giver": "nyx_draven",
+      "turn_in": "orrin_vale",
+      "faction": "",
+      "reputation_reward": 2,
+      "summary": "Divers found a small bronze bell in the lake. Nyx wants it taken to Highwatch for study.",
+      "objectives": [
+        "Take the bronze bell from the Mistlake docks",
+        "Deliver it to Brother Orrin Vale"
+      ],
+      "rewards": {
+        "gold": 45,
+        "xp": 120
+      },
+      "act_required": 3,
+      "next": "",
+      "ending_choice": false
+    },
+    {
+      "id": "side_12",
+      "title": "A Bed for a Traveler",
+      "act": 3,
+      "type": "side",
+      "giver": "seraphine_dusk",
+      "turn_in": "seraphine_dusk",
+      "faction": "",
+      "reputation_reward": 2,
+      "summary": "The tavern is full and Seraphine needs fresh straw for the stable loft.",
+      "objectives": [
+        "Collect straw from the Market Ward",
+        "Deliver the straw to Seraphine Dusk"
+      ],
+      "rewards": {
+        "gold": 30,
+        "xp": 90
+      },
+      "act_required": 3,
+      "next": "",
+      "ending_choice": false
+    },
+    {
+      "id": "side_13",
+      "title": "Pages in the Wind",
+      "act": 4,
+      "type": "side",
+      "giver": "elowen_rime",
+      "turn_in": "elowen_rime",
+      "faction": "",
+      "reputation_reward": 2,
+      "summary": "Loose pages from an old star journal blew off the monastery wall.",
+      "objectives": [
+        "Recover three pages around Highwatch",
+        "Return them to Sister Elowen Rime"
+      ],
+      "rewards": {
+        "gold": 50,
+        "xp": 140
+      },
+      "act_required": 4,
+      "next": "",
+      "ending_choice": false
+    },
+    {
+      "id": "side_14",
+      "title": "The Guild's Lost Crate",
+      "act": 4,
+      "type": "side",
+      "giver": "tamsin_quickcoin",
+      "turn_in": "tamsin_quickcoin",
+      "faction": "",
+      "reputation_reward": 2,
+      "summary": "A crate of lantern oil went missing between the gate and the market.",
+      "objectives": [
+        "Trace the missing crate from the Lantern Gate",
+        "Report back to Tamsin Quickcoin"
+      ],
+      "rewards": {
+        "gold": 55,
+        "xp": 150
+      },
+      "act_required": 4,
+      "next": "",
+      "ending_choice": false
+    },
+    {
+      "id": "side_15",
+      "title": "The Warden's Shield",
+      "act": 4,
+      "type": "side",
+      "giver": "maren_voss",
+      "turn_in": "torren_ash",
+      "faction": "",
+      "reputation_reward": 2,
+      "summary": "Maren's old shield was left at the forge for repair. Torren has finished the work.",
+      "objectives": [
+        "Collect Maren's repaired shield from Torren Ash",
+        "Return the shield to Captain Maren Voss"
+      ],
+      "rewards": {
+        "gold": 45,
+        "xp": 160
+      },
+      "act_required": 4,
+      "next": "",
+      "ending_choice": false
+    }
+  ],
+  "faction_quests": [
+    {
+      "id": "faction_iw_01",
+      "title": "Ironward: Leak in the Wall",
+      "act": 1,
+      "type": "faction",
+      "giver": "maren_voss",
+      "turn_in": "brannoch_stone",
+      "faction": "ironward",
+      "reputation_reward": 10,
+      "summary": "Maren suspects the east wall has a weak joint. Take her report to Brannoch in Cinder Canyon.",
+      "objectives": [
+        "Carry Maren's wall report east",
+        "Deliver it to Warden Brannoch Stone"
+      ],
+      "rewards": {
+        "gold": 40,
+        "xp": 100
+      },
+      "act_required": 1,
+      "next": "",
+      "ending_choice": false
+    },
+    {
+      "id": "faction_iw_02",
+      "title": "Ironward: Decree of the Pass",
+      "act": 2,
+      "type": "faction",
+      "giver": "brannoch_stone",
+      "turn_in": "torren_ash",
+      "faction": "ironward",
+      "reputation_reward": 12,
+      "summary": "Brannoch needs a sealed pass decree forged and countersigned before the canyon closes.",
+      "objectives": [
+        "Bring the pass decree to Forge Row",
+        "Collect Torren Ash's countersignature"
+      ],
+      "rewards": {
+        "gold": 55,
+        "xp": 140
+      },
+      "act_required": 2,
+      "next": "",
+      "ending_choice": false
+    },
+    {
+      "id": "faction_iw_03",
+      "title": "Ironward: Shields for Dawn",
+      "act": 4,
+      "type": "faction",
+      "giver": "torren_ash",
+      "turn_in": "maren_voss",
+      "faction": "ironward",
+      "reputation_reward": 15,
+      "summary": "Torren needs enough iron for one last shield wall. Report the stock to Maren Voss.",
+      "objectives": [
+        "Count the remaining shield stock",
+        "Deliver the tally to Captain Maren Voss"
+      ],
+      "rewards": {
+        "gold": 80,
+        "xp": 200
+      },
+      "act_required": 4,
+      "next": "",
+      "ending_choice": false
+    },
+    {
+      "id": "faction_hf_01",
+      "title": "Hollowfang: Whisper Test",
+      "act": 1,
+      "type": "faction",
+      "giver": "nyx_draven",
+      "turn_in": "seraphine_dusk",
+      "faction": "hollowfang",
+      "reputation_reward": 10,
+      "summary": "Nyx needs a quiet message passed to her listener in Pinewatch.",
+      "objectives": [
+        "Carry Nyx's whisper to the Lantern Gate tavern",
+        "Deliver it to Lady Seraphine Dusk"
+      ],
+      "rewards": {
+        "gold": 40,
+        "xp": 100
+      },
+      "act_required": 1,
+      "next": "",
+      "ending_choice": false
+    },
+    {
+      "id": "faction_hf_02",
+      "title": "Hollowfang: Ember Key",
+      "act": 2,
+      "type": "faction",
+      "giver": "seraphine_dusk",
+      "turn_in": "zarah_cinder",
+      "faction": "hollowfang",
+      "reputation_reward": 12,
+      "summary": "Seraphine has hidden an ember key in a wine crate. Take it to Zarah Cinder.",
+      "objectives": [
+        "Collect the ember key from Seraphine's tavern",
+        "Deliver it to Ember-Prophet Zarah Cinder"
+      ],
+      "rewards": {
+        "gold": 55,
+        "xp": 140
+      },
+      "act_required": 2,
+      "next": "",
+      "ending_choice": false
+    },
+    {
+      "id": "faction_hf_03",
+      "title": "Hollowfang: The Open Hand",
+      "act": 4,
+      "type": "faction",
+      "giver": "zarah_cinder",
+      "turn_in": "nyx_draven",
+      "faction": "hollowfang",
+      "reputation_reward": 15,
+      "summary": "Zarah needs a full account of the lake crossings before the eclipse.",
+      "objectives": [
+        "List the lake crossings at the docks",
+        "Report to Nyx Draven"
+      ],
+      "rewards": {
+        "gold": 80,
+        "xp": 200
+      },
+      "act_required": 4,
+      "next": "",
+      "ending_choice": false
+    },
+    {
+      "id": "faction_sg_01",
+      "title": "Stargazers: Morning Glass",
+      "act": 1,
+      "type": "faction",
+      "giver": "elowen_rime",
+      "turn_in": "orrin_vale",
+      "faction": "stargazers",
+      "reputation_reward": 10,
+      "summary": "Elowen needs the morning sky recorded in the bell tower ledger.",
+      "objectives": [
+        "Record the dawn sky at Highwatch",
+        "Give the ledger page to Brother Orrin Vale"
+      ],
+      "rewards": {
+        "gold": 40,
+        "xp": 100
+      },
+      "act_required": 1,
+      "next": "",
+      "ending_choice": false
+    },
+    {
+      "id": "faction_sg_02",
+      "title": "Stargazers: Chart of Shadows",
+      "act": 2,
+      "type": "faction",
+      "giver": "orrin_vale",
+      "turn_in": "elowen_rime",
+      "faction": "stargazers",
+      "reputation_reward": 12,
+      "summary": "Orrin found a shadow on the old star chart. Elowen must see it before the next reading.",
+      "objectives": [
+        "Carry the marked chart to Sister Elowen",
+        "Study the shadow's position with Elowen"
+      ],
+      "rewards": {
+        "gold": 55,
+        "xp": 140
+      },
+      "act_required": 2,
+      "next": "",
+      "ending_choice": false
+    },
+    {
+      "id": "faction_sg_03",
+      "title": "Stargazers: The Quiet Bell",
+      "act": 4,
+      "type": "faction",
+      "giver": "elowen_rime",
+      "turn_in": "orrin_vale",
+      "faction": "stargazers",
+      "reputation_reward": 15,
+      "summary": "Before the rite, the Highwatch bell must be tested without its clapper.",
+      "objectives": [
+        "Check the bell's resonance at the tower",
+        "Report the reading to Brother Orrin Vale"
+      ],
+      "rewards": {
+        "gold": 80,
+        "xp": 200
+      },
+      "act_required": 4,
+      "next": "",
+      "ending_choice": false
+    },
+    {
+      "id": "faction_mg_01",
+      "title": "Guild: Bread and Ledger",
+      "act": 1,
+      "type": "faction",
+      "giver": "cassian_vey",
+      "turn_in": "tamsin_quickcoin",
+      "faction": "merchant_guild",
+      "reputation_reward": 10,
+      "summary": "Cassian needs the daily bread tallies reconciled with the market ledgers.",
+      "objectives": [
+        "Check the bread tallies in the Market Ward",
+        "Deliver the totals to Tamsin Quickcoin"
+      ],
+      "rewards": {
+        "gold": 45,
+        "xp": 100
+      },
+      "act_required": 1,
+      "next": "",
+      "ending_choice": false
+    },
+    {
+      "id": "faction_mg_02",
+      "title": "Guild: Lake Freight",
+      "act": 2,
+      "type": "faction",
+      "giver": "tamsin_quickcoin",
+      "turn_in": "sable_morrow",
+      "faction": "merchant_guild",
+      "reputation_reward": 12,
+      "summary": "A lake shipment is late. Tamsin wants Elder Sable to confirm the dock count.",
+      "objectives": [
+        "Travel to Mistlake Village",
+        "Collect Sable Morrow's dock count"
+      ],
+      "rewards": {
+        "gold": 55,
+        "xp": 140
+      },
+      "act_required": 2,
+      "next": "",
+      "ending_choice": false
+    },
+    {
+      "id": "faction_mg_03",
+      "title": "Guild: The Citadel Contract",
+      "act": 4,
+      "type": "faction",
+      "giver": "sable_morrow",
+      "turn_in": "cassian_vey",
+      "faction": "merchant_guild",
+      "reputation_reward": 15,
+      "summary": "Sable has signed the grain contract. Cassian must receive it before the citadel closes its doors.",
+      "objectives": [
+        "Carry the grain contract to Pinewatch",
+        "Deliver it to Guildmaster Cassian Vey"
+      ],
+      "rewards": {
+        "gold": 80,
+        "xp": 200
+      },
+      "act_required": 4,
+      "next": "",
+      "ending_choice": false
+    }
+  ],
+  "endings": [
+    {
+      "id": "ending_wardens",
+      "title": "Dawn of the Wardens",
+      "faction": "ironward",
+      "summary": "You give the Veil Engine to the Ironward. The shield closes over Vaelora like a lid of mountain stone.",
+      "epilogue": "The Hollow Noon passes behind a wall of silver light. Storms fade. Border roads are safe again, though the sky is quieter than it once was. Maren Voss hangs your compass beside the citadel gate. Children born after this night will never see an ember fall upward. Somewhere beyond the shield, the Ember Beyond presses softly against the world and waits."
+    },
+    {
+      "id": "ending_hollow",
+      "title": "The Hollow Crown",
+      "faction": "hollowfang",
+      "summary": "You let Zarah Cinder bind the Veil to mortal hands. The tear becomes a crown, and the crown is shared.",
+      "epilogue": "Emberlight pours into Cinder Canyon and spills across every forgotten village. The poor forge their own warmth. Old bargains are honored. But the Hollow speaks in the dreams of every child, and some wake with eyes that glow. Nyx Draven drinks to your name on the Mistlake docks. The age of closed doors is over."
+    },
+    {
+      "id": "ending_stargazers",
+      "title": "The Stargazer's Ascension",
+      "faction": "stargazers",
+      "summary": "You trust Elowen Rime's final rite. The Veil opens like an eye and light pours down from the Ember Beyond.",
+      "epilogue": "The sky fills with rivers of gold. Wounds close. Crops stand tall in the same hour they are planted. The Stargazers weep, for at last their atonement is complete. Yet the Veil is thin now, and strange constellations drift overhead. Highwatch becomes a lighthouse for realms no map has named. You feel the sky looking back."
+    },
+    {
+      "id": "ending_guild",
+      "title": "The Guild's New Age",
+      "faction": "merchant_guild",
+      "summary": "You hand the engine's charter to Cassian Vey. The Veil becomes a resource to be bought, sold, and taxed.",
+      "epilogue": "Lanterns burn late across Pinewatch. The Guild sells safe passage, storm insurance, and shards of dawn to whoever can pay. Roads are repaved. Dock bells ring on time. The Hollow Noon becomes a market holiday. Tamsin Quickcoin stamps your name on the first ledger of the new age. The Veil hums behind the sky, priced to move."
+    }
+  ]
+}

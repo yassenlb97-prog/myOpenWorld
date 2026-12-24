@@ -19,6 +19,9 @@ window/size/viewport_height=720
 window/size/mode=0
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+window/stretch/scale=1.0
+window/stretch/scale_mode="fractional"
+window/dpi/allow_hidpi=true
 
 [layer_names]
 

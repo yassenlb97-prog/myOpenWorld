@@ -134,6 +134,9 @@ void fragment() {
 
 	// --- Wetness, puddles, and wet specular sheen ---------------------------
 	float wet = clamp(wetness, 0.0, 1.0);
+	// Wet shoreline band: rocks and sand near the waterline darken and gloss up.
+	float shore_wet = (1.0 - smoothstep(water_level + 0.1, water_level + 2.0, height)) * (0.55 + 0.45 * wet);
+	color *= mix(1.0, 0.58, shore_wet);
 	color *= mix(1.0, 0.56, wet);
 
 	float rough = 0.93;
@@ -144,6 +147,7 @@ void fragment() {
 	// Rain darkens the ground and pulls roughness down for a clear wet sheen.
 	float wet_sheen = wet * (1.0 - 0.45 * snow_mask);
 	rough = mix(rough, max(rough * 0.36, 0.12), wet_sheen);
+	rough = mix(rough, 0.22, shore_wet * 0.85);
 	rough = mix(rough, 0.30, wet * mud_band * 0.65);
 
 	float puddle = wet * (1.0 - rock_mask) * (1.0 - smoothstep(0.30, 0.60, slope));

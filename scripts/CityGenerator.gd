@@ -26,7 +26,8 @@ var _tod: Node = null
 var _rng := RandomNumberGenerator.new()
 var _mats: Dictionary = {}
 var _box_meshes: Dictionary = {}
-var _window_mat: StandardMaterial3D = null
+var _window_mat: ShaderMaterial = null
+var _road_shader_mat: ShaderMaterial = null
 var _lantern_mat: StandardMaterial3D = null
 var _ember_mat: StandardMaterial3D = null
 var _lights: Array[OmniLight3D] = []
@@ -78,7 +79,7 @@ func _tod_float(property_name: StringName) -> float:
 func _apply_lamp_factor() -> void:
 	var f := clampf(_lamp_factor, 0.0, 1.0)
 	if _window_mat != null:
-		_window_mat.emission_energy_multiplier = 0.03 + f * 4.6
+		_window_mat.set_shader_parameter("night_glow", 0.03 + f * 1.15)
 	if _lantern_mat != null:
 		_lantern_mat.emission_energy_multiplier = 0.12 + f * 5.6
 	if _ember_mat != null:
@@ -98,8 +99,11 @@ func are_night_lights_on() -> bool:
 
 ## WeatherSystem calls this with the current wetness (0 dry .. 1 rain): roads
 ## get darker albedo, lower roughness and a stronger clearcoat sheen.
-func apply_weather_wetness(amount: float) -> void:
+func apply_weather_wetness(amount: float, rain: float = 0.0) -> void:
 	var w := clampf(amount, 0.0, 1.0)
+	if _road_shader_mat != null:
+		_road_shader_mat.set_shader_parameter("wetness", w)
+		_road_shader_mat.set_shader_parameter("rain_amount", clampf(rain, 0.0, 1.0))
 	if absf(w - _wet_strength) < 0.01:
 		return
 	_wet_strength = w
@@ -118,17 +122,14 @@ func apply_weather_wetness(amount: float) -> void:
 # =============================================================================
 
 func _build_materials() -> void:
-	_window_mat = StandardMaterial3D.new()
-	_window_mat.albedo_color = Color(0.10, 0.14, 0.19)
-	_window_mat.roughness = 0.08
-	_window_mat.metallic = 0.35
-	_window_mat.metallic_specular = 0.95
-	_window_mat.clearcoat_enabled = true
-	_window_mat.clearcoat = 0.85
-	_window_mat.clearcoat_roughness = 0.06
-	_window_mat.emission_enabled = true
-	_window_mat.emission = Color(1.0, 0.62, 0.28)
-	_window_mat.emission_energy_multiplier = 0.03
+	# Reflective window glass with a recessed, candle-lit interior pattern.
+	var window_shader := load("res://shaders/window_glass.gdshader") as Shader
+	_window_mat = ShaderMaterial.new()
+	if window_shader != null:
+		_window_mat.shader = window_shader
+		_window_mat.set_shader_parameter("night_glow", 0.03)
+	else:
+		push_error("CityGenerator: window_glass.gdshader could not be loaded.")
 	_mats["window"] = _window_mat
 
 	_lantern_mat = StandardMaterial3D.new()
@@ -442,17 +443,21 @@ func _build_roads() -> void:
 	arrays[Mesh.ARRAY_INDEX] = indices
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	var road_material := StandardMaterial3D.new()
-	road_material.albedo_color = Color(0.24, 0.19, 0.14)
-	road_material.roughness = 0.72
-	road_material.metallic_specular = 0.62
-	road_material.clearcoat_enabled = true
-	road_material.clearcoat = 0.25
-	road_material.clearcoat_roughness = 0.30
-	road_material.set_meta("dry_color", road_material.albedo_color)
-	road_material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	_wet_materials.append(road_material)
-	mesh.surface_set_material(0, road_material)
+	# Procedural worn road shader: aggregate, wheel tracks, puddles in rain.
+	var road_shader := load("res://shaders/road_pbr.gdshader") as Shader
+	if road_shader != null:
+		_road_shader_mat = ShaderMaterial.new()
+		_road_shader_mat.shader = road_shader
+		_road_shader_mat.set_shader_parameter("wetness", 0.0)
+		_road_shader_mat.set_shader_parameter("rain_amount", 0.0)
+		mesh.surface_set_material(0, _road_shader_mat)
+	else:
+		var road_material := StandardMaterial3D.new()
+		road_material.albedo_color = Color(0.24, 0.19, 0.14)
+		road_material.roughness = 0.72
+		road_material.metallic_specular = 0.62
+		road_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+		mesh.surface_set_material(0, road_material)
 	var instance := MeshInstance3D.new()
 	instance.name = "DirtRoads"
 	instance.mesh = mesh

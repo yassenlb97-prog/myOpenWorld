@@ -13,6 +13,7 @@ var _rect: ColorRect = null
 var _mat: ShaderMaterial = null
 var _tod: Node = null
 var _start_ms: int = 0
+var _low_fps_time: float = 0.0
 
 
 func _ready() -> void:
@@ -31,6 +32,7 @@ func _ready() -> void:
 	_mat.shader = shader
 	_mat.set_shader_parameter("u_vignette", VIGNETTE_STRENGTH)
 	_mat.set_shader_parameter("u_grain", FILM_GRAIN)
+	_mat.set_shader_parameter("u_lens_dirt", 0.18)
 	_mat.set_shader_parameter("u_time", 0.0)
 	_mat.set_shader_parameter("u_golden", 0.0)
 	_mat.set_shader_parameter("u_night", 0.0)
@@ -46,6 +48,16 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if _mat == null:
 		return
+	# Auto quality guard: if the frame rate stays low, drop this full-screen
+	# copy so the game keeps running smoothly (the Environment grade remains).
+	if Engine.get_frames_per_second() > 0.0 and Engine.get_frames_per_second() < 20.0:
+		_low_fps_time += _delta
+		if _low_fps_time > 3.0:
+			set_process(false)
+			visible = false
+			return
+	else:
+		_low_fps_time = 0.0
 	if _tod == null or not is_instance_valid(_tod):
 		_tod = get_tree().get_first_node_in_group("time_of_day")
 	_mat.set_shader_parameter("u_time", float(Time.get_ticks_msec() - _start_ms) / 1000.0)

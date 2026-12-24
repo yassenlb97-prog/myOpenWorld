@@ -11,6 +11,7 @@ uniform vec4 leaf_color : source_color = vec4(0.08, 0.19, 0.08, 1.0);
 uniform vec4 leaf_tip_color : source_color = vec4(0.20, 0.33, 0.12, 1.0);
 uniform float u_time = 0.0;
 uniform vec2 u_wind_dir = vec2(0.82, 0.57);
+uniform float u_gust = 1.0;
 uniform float wind_strength = 0.35;
 uniform float wind_speed = 1.0;
 uniform float wetness = 0.0;
@@ -40,7 +41,7 @@ void vertex() {
 	// Roots stay locked to the ground: sway grows from the trunk base upward.
 	float smooth_sway = smoothstep(0.0, 1.0, sway);
 	float root_lock = smoothstep(0.0, 0.7, VERTEX.y);
-	float bend = wave * wind_strength * smooth_sway * (0.35 + 0.65 * smooth_sway) * root_lock;
+	float bend = wave * wind_strength * smooth_sway * (0.35 + 0.65 * smooth_sway) * root_lock * u_gust;
 
 	// Rotate the world wind direction into the instance's local space.
 	vec3 wdir = vec3(u_wind_dir.x, 0.0, u_wind_dir.y);

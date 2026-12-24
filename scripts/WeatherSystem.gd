@@ -177,6 +177,8 @@ func _push_shader_values() -> void:
 	var u_time := float(Time.get_ticks_msec() - _start_ms) / 1000.0
 	var wind_dir := wind_direction.normalized() if wind_direction.length_squared() > 0.0001 else Vector2(0.82, 0.57)
 	var foam_width := base_foam_width + rain_weight * 2.2 + wetness * 0.5
+	# One shared gust curve drives wave height, foam streaks and tree sway.
+	var gust := 0.84 + 0.16 * sin(u_time * 0.31) + 0.09 * sin(u_time * 0.73 + 1.3) + 0.05 * sin(u_time * 1.57 + 2.1) + rain_weight * 0.16 + fog_weight * 0.05
 
 	if _terrain_mat != null:
 		_terrain_mat.set_shader_parameter("wetness", wetness)
@@ -187,6 +189,7 @@ func _push_shader_values() -> void:
 		_water_mat.set_shader_parameter("rain_amount", rain_weight)
 		_water_mat.set_shader_parameter("foam_width", foam_width)
 		_water_mat.set_shader_parameter("wave_strength", 1.0 + rain_weight * 0.35 + fog_weight * 0.06)
+		_water_mat.set_shader_parameter("u_gust", gust)
 		if _tod != null and _tod.has_method("get_water_sun_state"):
 			var state: Dictionary = _tod.call("get_water_sun_state") as Dictionary
 			_water_mat.set_shader_parameter("u_sun_dir", state.get("dir", Vector3(0.35, 0.62, 0.40)))
@@ -198,8 +201,9 @@ func _push_shader_values() -> void:
 			mat.set_shader_parameter("wetness", wetness)
 			mat.set_shader_parameter("u_time", u_time)
 			mat.set_shader_parameter("u_wind_dir", wind_dir)
+			mat.set_shader_parameter("u_gust", gust)
 	if _city != null and _city.has_method("apply_weather_wetness"):
-		_city.call("apply_weather_wetness", wetness)
+		_city.call("apply_weather_wetness", wetness, rain_weight)
 
 
 func _build_rain_particles() -> void:

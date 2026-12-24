@@ -29,6 +29,7 @@ uniform float wave_scale = 1.0;
 uniform float wave_speed = 1.0;
 uniform float wave_strength = 1.0;
 uniform float wave_steepness = 0.55;
+uniform float u_gust = 1.0;
 uniform float foam_width = 2.0;
 uniform float depth_tint_distance = 3.8;
 uniform float roughness_min = 0.07;
@@ -96,6 +97,7 @@ vec2 ripple_slope(vec2 p, float t, vec2 wd) {
 	g += wd * cos(dot(p, wd) * 1.55 + t * 2.65) * 0.030;
 	g += side * cos(dot(p, side) * 2.10 - t * 2.35) * 0.022;
 	g += normalize(wd + side * 0.6) * cos(dot(p, wd + side * 0.6) * 3.20 + t * 3.40) * 0.014;
+	g += wd * cos(dot(p, wd) * 5.10 + t * 4.30) * 0.009;
 	return g;
 }
 
@@ -103,7 +105,7 @@ void vertex() {
 	vec2 wd = normalize(u_wind_dir + vec2(0.0001, 0.0));
 	vec2 p = VERTEX.xz * wave_scale;
 	float t = u_time * wave_speed;
-	float s = wave_strength;
+	float s = wave_strength * u_gust;
 
 	vec3 disp = vec3(0.0);
 	vec3 tangent = vec3(1.0, 0.0, 0.0);
@@ -182,6 +184,20 @@ void fragment() {
 	foam = clamp(foam + rain_amount * rain_pit * 0.22 * (0.25 + 0.75 * depth_factor), 0.0, 1.0);
 	foam *= 1.0 - smoothstep(140.0, 420.0, cam_dist);
 
+	// Wind-blown foam streaks on gusty crests (long thin lines downwind).
+	float streak_coord = dot(p, vec2(-wd.y, wd.x)) * 0.55;
+	float streak_along = dot(p, wd) * 0.09;
+	float streak_noise = noise2(vec2(streak_coord * 2.2, streak_along * 3.0 + t * 0.22));
+	float streak_mask = smoothstep(0.66, 0.86, streak_noise) * smoothstep(0.50, 0.90, v_crest * 0.5 + 0.5);
+	foam = clamp(foam + streak_mask * (0.18 + 0.30 * clamp(u_gust - 0.85, 0.0, 1.0) + 0.22 * rain_amount), 0.0, 1.0);
+	foam *= 1.0 - smoothstep(140.0, 420.0, cam_dist);
+
+	// Subsurface light scattering through the thin crests (turquoise glow).
+	vec3 scatter_color = mix(deep_color.rgb, shallow_color.rgb, 0.55) + vec3(0.02, 0.07, 0.06);
+	vec3 sun_world = normalize(u_sun_dir + vec3(0.0, 0.0001, 0.0));
+	float scatter = pow(clamp(dot(view_dir, -sun_world), -1.0, 1.0) * 0.5 + 0.5, 2.0) * smoothstep(0.25, 0.95, v_crest * 0.5 + 0.5);
+	vec3 crest_scatter = scatter_color * scatter * u_sun_intensity * 0.55 * (1.0 - foam);
+
 	// --- Sun specular glints on the wave crests ---------------------------
 	vec3 sun_dir = normalize(u_sun_dir + vec3(0.0, 0.0001, 0.0));
 	vec3 reflect_dir = reflect(-view_dir, n);
@@ -201,7 +217,7 @@ void fragment() {
 
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
 	ALBEDO = mix(body, foam_color.rgb, foam);
-	EMISSION = sun_glint * (1.0 - foam * 0.65);
+	EMISSION = sun_glint * (1.0 - foam * 0.65) + crest_scatter;
 	ROUGHNESS = clamp(reflect_rough, 0.02, 1.0);
 	SPECULAR = 0.92;
 	METALLIC = 0.0;

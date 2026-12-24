@@ -94,6 +94,9 @@ void fragment() {
 
 	// Wetness.
 	float wet = clamp(wetness, 0.0, 1.0);
+	// Wet shoreline band near the waterline.
+	float shore_wet = (1.0 - smoothstep(water_level + 0.1, water_level + 2.0, height)) * (0.55 + 0.45 * wet);
+	color *= mix(1.0, 0.58, shore_wet);
 	color *= mix(1.0, 0.56, wet);
 
 	float rough = 0.93;
@@ -102,6 +105,7 @@ void fragment() {
 	rough = mix(rough, 0.86, rock_mask);
 	rough = mix(rough, 0.58, clamp(snow_mask, 0.0, 1.0));
 	rough = mix(rough, max(rough * 0.42, 0.14), wet * (1.0 - 0.45 * snow_mask) * 0.85);
+	rough = mix(rough, 0.22, shore_wet * 0.85);
 
 	ALBEDO = color;
 	ROUGHNESS = clamp(rough, 0.05, 1.0);

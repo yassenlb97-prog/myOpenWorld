@@ -125,7 +125,7 @@ func _ready() -> void:
 		spawn_y = float(_terrain.call("get_height_at", spawn_xz.x, spawn_xz.y))
 		_water_level = float(_terrain.call("get_water_level"))
 
-	_spawn_position = Vector3(spawn_xz.x, spawn_y + 0.08, spawn_xz.y)
+	_spawn_position = Vector3(spawn_xz.x, spawn_y + stand_body_height * 0.5 + 0.08, spawn_xz.y)
 	global_position = _spawn_position
 	_spawn_yaw = deg_to_rad(start_camera_yaw_degrees)
 	camera_yaw = _spawn_yaw

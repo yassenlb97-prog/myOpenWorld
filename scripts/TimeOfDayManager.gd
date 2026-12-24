@@ -44,7 +44,10 @@ func _ready() -> void:
 	_weather = get_node_or_null("../Weather")
 	_build_sky_stops()
 	_build_environment()
+	if _is_compat_renderer():
+		quality_level = GraphicsQuality.LOW
 	_apply_time_of_day()
+	_apply_quality()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -69,10 +72,15 @@ func refresh_quality() -> void:
 	_apply_quality()
 
 
+static func _is_compat_renderer() -> bool:
+	return RenderingServer.get_current_rendering_method() == "gl_compatibility"
+
+
 func _apply_quality() -> void:
 	if _environment == null:
 		return
-	var level := int(quality_level)
+	var compat := _is_compat_renderer()
+	var level := 2 if compat else int(quality_level)
 	var grass_scale := 1.0
 	var sun_distance := 240.0
 	var moon_distance := 130.0
@@ -80,12 +88,13 @@ func _apply_quality() -> void:
 		_environment.sdfgi_enabled = true
 		_environment.ssr_enabled = true
 		_environment.volumetric_fog_enabled = true
+		_environment.glow_enabled = true
+		_environment.ssao_enabled = true
 		_environment.sdfgi_cascades = 4
 		_environment.sdfgi_min_cell_size = 0.3
 		_environment.sdfgi_cascade0_distance = 24.0
 		_environment.sdfgi_max_distance = 384.0
 		_environment.sdfgi_energy = 0.9
-		_environment.volumetric_fog_density *= 1.0
 		_environment.volumetric_fog_length = 150.0
 		grass_scale = 1.0
 		sun_distance = 240.0
@@ -94,12 +103,13 @@ func _apply_quality() -> void:
 		_environment.sdfgi_enabled = true
 		_environment.ssr_enabled = true
 		_environment.volumetric_fog_enabled = true
+		_environment.glow_enabled = true
+		_environment.ssao_enabled = true
 		_environment.sdfgi_cascades = 2
 		_environment.sdfgi_min_cell_size = 0.45
 		_environment.sdfgi_cascade0_distance = 32.0
 		_environment.sdfgi_max_distance = 224.0
 		_environment.sdfgi_energy = 0.85
-		_environment.volumetric_fog_density *= 0.60
 		_environment.volumetric_fog_length = 110.0
 		grass_scale = 0.50
 		sun_distance = 160.0
@@ -108,6 +118,8 @@ func _apply_quality() -> void:
 		_environment.sdfgi_enabled = false
 		_environment.ssr_enabled = false
 		_environment.volumetric_fog_enabled = false
+		_environment.glow_enabled = false
+		_environment.ssao_enabled = false
 		_environment.sdfgi_cascades = 2
 		_environment.sdfgi_min_cell_size = 0.60
 		_environment.sdfgi_cascade0_distance = 48.0
@@ -116,10 +128,26 @@ func _apply_quality() -> void:
 		grass_scale = 0.22
 		sun_distance = 95.0
 		moon_distance = 70.0
+	if compat:
+		# WebGL: one cheap shadow map, no post effects, thin grass.
+		sun_distance = 78.0
+		grass_scale = 0.12
+		var vp := get_viewport()
+		if vp != null:
+			vp.msaa_3d = Viewport.MSAA_DISABLED
+			vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
+			vp.use_debanding = false
+		RenderingServer.directional_shadow_atlas_set_size(1024, false)
 	if _sun != null:
+		_sun.shadow_enabled = true
+		if compat:
+			_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+		else:
+			_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 		_sun.directional_shadow_max_distance = sun_distance
-		_sun.shadow_blur = 1.0
+		_sun.shadow_blur = 1.4 if compat else 1.0
 	if _moon != null:
+		_moon.shadow_enabled = not compat
 		_moon.directional_shadow_max_distance = moon_distance
 	var props := get_tree().get_first_node_in_group("props")
 	if props != null and props.has_method("set_grass_density_scale"):
@@ -457,7 +485,6 @@ func _apply_time_of_day() -> void:
 		_environment.volumetric_fog_albedo = fog_color.lerp(Color(0.88, 0.91, 0.95), 0.35)
 		_environment.volumetric_fog_anisotropy = 0.50 + 0.14 * golden
 		_environment.volumetric_fog_length = 150.0
-	_apply_quality()
 
 
 func _sun_color(elevation: float, weather_sky: float, afterglow: float) -> Color:
@@ -477,10 +504,13 @@ func reset_to_start() -> void:
 
 func set_quality_level(level: int) -> void:
 	var clamped := clampi(level, 0, 2)
+	if _is_compat_renderer():
+		clamped = 2
 	if int(quality_level) == clamped:
 		return
 	quality_level = clamped as GraphicsQuality
 	_apply_time_of_day()
+	_apply_quality()
 	quality_changed.emit(get_quality_name())
 
 

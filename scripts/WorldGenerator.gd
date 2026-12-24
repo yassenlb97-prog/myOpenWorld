@@ -161,9 +161,14 @@ func _generate_heights() -> void:
 
 
 func _build_material() -> void:
-	var shader := load("res://shaders/terrain_blend.gdshader") as Shader
+	# WebGL (Compatibility renderer) is much slower at per-pixel noise, so it
+	# gets the lighter terrain shader with the same colours and blending.
+	var shader_path := "res://shaders/terrain_blend.gdshader"
+	if RenderingServer.get_current_rendering_method() == "gl_compatibility":
+		shader_path = "res://shaders/terrain_compat.gdshader"
+	var shader := load(shader_path) as Shader
 	if shader == null:
-		push_error("WorldGenerator: terrain_blend.gdshader could not be loaded.")
+		push_error("WorldGenerator: terrain shader could not be loaded: " + shader_path)
 		return
 	terrain_material = ShaderMaterial.new()
 	terrain_material.shader = shader

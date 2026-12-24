@@ -252,6 +252,9 @@ func _add_multimesh(node_name: String, mesh: ArrayMesh, material: Material, tran
 	multimesh.instance_count = transforms.size()
 	for i in range(transforms.size()):
 		multimesh.set_instance_transform(i, transforms[i])
+	# WebGL: show fewer shadow-casting trees and boulders to keep the frame rate up.
+	if cast_shadow and RenderingServer.get_current_rendering_method() == "gl_compatibility" and transforms.size() > 8:
+		multimesh.visible_instance_count = maxi(int(float(transforms.size()) * 0.55), 8)
 
 	var instance := MultiMeshInstance3D.new()
 	instance.name = node_name

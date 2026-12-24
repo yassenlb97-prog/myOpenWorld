@@ -97,8 +97,17 @@ var _archetype_by_id: Dictionary = {}
 var _lod_timer: float = 0.0
 
 
+static func _web_light() -> bool:
+	return RenderingServer.get_current_rendering_method() == "gl_compatibility"
+
+
 func _ready() -> void:
 	add_to_group("npc_manager")
+	if _web_light():
+		# WebGL: keep the named characters and half of the townsfolk, with
+		# shorter draw distances, so the frame rate stays usable.
+		lod_distance = 38.0
+		dormant_distance = 78.0
 	_terrain = get_node_or_null("../Terrain")
 	_load_characters()
 	if _characters.is_empty():
@@ -320,8 +329,9 @@ func _spawn_townsfolk() -> void:
 				home_offset,
 				extra
 			)
-			_spawn_npc(config)
-			townsfolk_count += 1
+			if not _web_light() or city_index % 2 == 0:
+				_spawn_npc(config)
+				townsfolk_count += 1
 			city_index += 1
 
 	# Eight teamsters and patrols walking the outer roads.
@@ -357,8 +367,9 @@ func _spawn_townsfolk() -> void:
 			offsets[0],
 			{"lines": info["lines"], "patrol_points": patrol_world}
 		)
-		_spawn_npc(config)
-		townsfolk_count += 1
+		if not _web_light() or i % 2 == 0:
+			_spawn_npc(config)
+			townsfolk_count += 1
 
 	# Outer settlements: Mistlake 8, Cinder Canyon 7, Highwatch 6.
 	var settlement_plan: Array[String] = []
@@ -394,8 +405,9 @@ func _spawn_townsfolk() -> void:
 			_settlement_home_offset(local_index + 3),
 			{"lines": info["lines"]}
 		)
-		_spawn_npc(config)
-		townsfolk_count += 1
+		if not _web_light() or i % 2 == 0:
+			_spawn_npc(config)
+			townsfolk_count += 1
 
 
 func _spawn_npc(config: Dictionary) -> void:

@@ -1,0 +1,42 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/WorldCity.gd" id="1_worldcity"]
+[ext_resource type="Script" path="res://scripts/WorldGenerator.gd" id="2_world"]
+[ext_resource type="Script" path="res://scripts/PropScatter.gd" id="3_props"]
+[ext_resource type="Script" path="res://scripts/WeatherSystem.gd" id="4_weather"]
+[ext_resource type="Script" path="res://scripts/CityGenerator.gd" id="5_city"]
+[ext_resource type="Shader" path="res://shaders/water_realistic.gdshader" id="6_water"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_water"]
+resource_local_to_scene = true
+shader = ExtResource("6_water")
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_water"]
+size = Vector2(1900, 1900)
+subdivide_width = 64
+subdivide_depth = 64
+
+[node name="WorldCity" type="Node3D"]
+script = ExtResource("1_worldcity")
+
+[node name="Terrain" type="Node3D" parent="."]
+script = ExtResource("2_world")
+
+[node name="Water" type="MeshInstance3D" parent="."]
+material_override = SubResource("ShaderMaterial_water")
+mesh = SubResource("PlaneMesh_water")
+cast_shadow = 0
+
+[node name="Props" type="Node3D" parent="."]
+script = ExtResource("3_props")
+
+[node name="City" type="Node3D" parent="."]
+script = ExtResource("5_city")
+
+[node name="Weather" type="Node3D" parent="."]
+script = ExtResource("4_weather")
+
+[node name="SpawnPoints" type="Node3D" parent="."]
+
+[node name="PlayerSpawn" type="Marker3D" parent="SpawnPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 8, 26)

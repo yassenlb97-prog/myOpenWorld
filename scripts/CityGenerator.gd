@@ -32,6 +32,9 @@ var _ember_mat: StandardMaterial3D = null
 var _lights: Array[OmniLight3D] = []
 var _windmill_rotors: Array[Node3D] = []
 var _lamp_factor: float = -1.0
+# Road / asphalt materials that look wetter in rain (PBR clearcoat sheen).
+var _wet_materials: Array[StandardMaterial3D] = []
+var _wet_strength: float = -1.0
 
 
 func _ready() -> void:
@@ -93,14 +96,36 @@ func are_night_lights_on() -> bool:
 	return _lamp_factor > 0.5
 
 
+## WeatherSystem calls this with the current wetness (0 dry .. 1 rain): roads
+## get darker albedo, lower roughness and a stronger clearcoat sheen.
+func apply_weather_wetness(amount: float) -> void:
+	var w := clampf(amount, 0.0, 1.0)
+	if absf(w - _wet_strength) < 0.01:
+		return
+	_wet_strength = w
+	for mat in _wet_materials:
+		if mat == null:
+			continue
+		mat.roughness = lerpf(0.72, 0.12, w)
+		mat.clearcoat = lerpf(0.25, 0.85, w)
+		mat.clearcoat_roughness = lerpf(0.30, 0.08, w)
+		var dry: Color = mat.get_meta("dry_color", mat.albedo_color) as Color
+		mat.albedo_color = dry.darkened(0.35 * w)
+
+
 # =============================================================================
 # Materials, mesh caches, and primitive helpers
 # =============================================================================
 
 func _build_materials() -> void:
 	_window_mat = StandardMaterial3D.new()
-	_window_mat.albedo_color = Color(0.16, 0.19, 0.23)
-	_window_mat.roughness = 0.22
+	_window_mat.albedo_color = Color(0.10, 0.14, 0.19)
+	_window_mat.roughness = 0.08
+	_window_mat.metallic = 0.35
+	_window_mat.metallic_specular = 0.95
+	_window_mat.clearcoat_enabled = true
+	_window_mat.clearcoat = 0.85
+	_window_mat.clearcoat_roughness = 0.06
 	_window_mat.emission_enabled = true
 	_window_mat.emission = Color(1.0, 0.62, 0.28)
 	_window_mat.emission_energy_multiplier = 0.03
@@ -147,11 +172,26 @@ func _build_materials() -> void:
 	_mat("fruit_red", Color(0.68, 0.18, 0.12), 0.6)
 	_mat("fruit_gold", Color(0.82, 0.63, 0.20), 0.6)
 	_mat("dark", Color(0.08, 0.07, 0.07), 0.9)
-	_mat("road", Color(0.31, 0.23, 0.15), 0.96)
+	# Wet-look asphalt road: low roughness + clearcoat gives soft reflections.
+	var road_mat := _mat("road", Color(0.24, 0.19, 0.14), 0.72)
+	road_mat.metallic_specular = 0.62
+	road_mat.clearcoat_enabled = true
+	road_mat.clearcoat = 0.25
+	road_mat.clearcoat_roughness = 0.30
+	road_mat.set_meta("dry_color", road_mat.albedo_color)
+	_wet_materials.append(road_mat)
 	_mat("wheat", Color(0.68, 0.56, 0.24), 0.94)
 	_mat("wheat_green", Color(0.47, 0.49, 0.22), 0.94)
 	var canal_mat := _mat("canal_water", Color(0.08, 0.25, 0.33), 0.12, 0.2)
 	canal_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	# Subtle stylized rim light on walls and roofs.
+	for key in ["stone", "stone_light", "stone_dark", "plaster", "plaster_cool", "roof_slate", "roof_red", "roof_moss", "roof_harbor"]:
+		var wall := _mats.get(key) as StandardMaterial3D
+		if wall != null:
+			wall.rim_enabled = true
+			wall.rim = 0.22
+			wall.rim_tint = 0.55
+			wall.metallic_specular = 0.42
 
 
 func _mat(key: String, color: Color, roughness: float = 0.86, metallic: float = 0.0) -> StandardMaterial3D:
@@ -161,6 +201,16 @@ func _mat(key: String, color: Color, roughness: float = 0.86, metallic: float = 
 	material.albedo_color = color
 	material.roughness = roughness
 	material.metallic = metallic
+	material.metallic_specular = 0.5
+	# Calibrated metals: brighter highlights, tighter reflections.
+	if key == "iron":
+		material.roughness = 0.34
+		material.metallic = 0.85
+		material.metallic_specular = 0.75
+	elif key == "gold":
+		material.roughness = 0.24
+		material.metallic = 0.92
+		material.metallic_specular = 0.85
 	_mats[key] = material
 	return material
 
@@ -393,9 +443,15 @@ func _build_roads() -> void:
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	var road_material := StandardMaterial3D.new()
-	road_material.albedo_color = Color(0.30, 0.22, 0.14)
-	road_material.roughness = 0.95
+	road_material.albedo_color = Color(0.24, 0.19, 0.14)
+	road_material.roughness = 0.72
+	road_material.metallic_specular = 0.62
+	road_material.clearcoat_enabled = true
+	road_material.clearcoat = 0.25
+	road_material.clearcoat_roughness = 0.30
+	road_material.set_meta("dry_color", road_material.albedo_color)
 	road_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_wet_materials.append(road_material)
 	mesh.surface_set_material(0, road_material)
 	var instance := MeshInstance3D.new()
 	instance.name = "DirtRoads"

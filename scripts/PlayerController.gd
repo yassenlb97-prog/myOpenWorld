@@ -102,6 +102,11 @@ var _hitstop_until_ms: int = 0
 
 const PARRY_WINDOW := 0.22
 
+# Quick-switch camera presets (V): third person, low shore view, aerial view.
+enum CameraMode { THIRD_PERSON, SHORE, AERIAL }
+var camera_mode: CameraMode = CameraMode.THIRD_PERSON
+const CAMERA_MODE_NAMES: Array[String] = ["Third Person", "Shore", "Aerial"]
+
 
 func _ready() -> void:
 	add_to_group("player")
@@ -138,6 +143,10 @@ func _ready() -> void:
 	_current_fov = base_fov
 	_camera.fov = base_fov
 	_camera.current = true
+	# Keep depth of field off on the Web renderer to protect the frame rate.
+	if _camera.attributes != null and RenderingServer.get_current_rendering_method() == "gl_compatibility":
+		_camera.attributes.dof_blur_far_enabled = false
+		_camera.attributes.dof_blur_near_enabled = false
 
 	_setup_avatar()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -181,6 +190,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 			else:
 				Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		elif (key.physical_keycode == KEY_V or key.keycode == KEY_V) and not input_locked:
+			_cycle_camera_mode()
 		elif (key.physical_keycode == KEY_SPACE or key.keycode == KEY_SPACE) and not input_locked:
 			_jump_buffer = jump_buffer_time
 		elif key.physical_keycode == KEY_F or key.keycode == KEY_F:
@@ -303,6 +314,10 @@ func _process(delta: float) -> void:
 	# Camera orbit and smooth height / FOV changes.
 	_camera_pivot.rotation.y = camera_yaw
 	var target_height := crouch_camera_height if _crouching else camera_height
+	if camera_mode == CameraMode.SHORE:
+		target_height = 0.85 if not _crouching else 0.70
+	elif camera_mode == CameraMode.AERIAL:
+		target_height = 6.5
 	_current_cam_height = lerpf(_current_cam_height, target_height, 1.0 - exp(-camera_smoothing * delta))
 	_camera_pivot.position.y = _current_cam_height
 	_spring_arm.rotation.x = camera_pitch
@@ -347,6 +362,25 @@ func _set_crouching(value: bool) -> void:
 		var target_height := crouch_body_height if _crouching else stand_body_height
 		_collision_capsule.height = target_height
 		_collision.position.y = target_height * 0.5
+
+
+func _cycle_camera_mode() -> void:
+	camera_mode = ((int(camera_mode) + 1) % 3) as CameraMode
+	match camera_mode:
+		CameraMode.THIRD_PERSON:
+			camera_distance = 5.6
+			camera_pitch = default_camera_pitch
+		CameraMode.SHORE:
+			# Low, wide shot close to the water line.
+			camera_distance = 8.4
+			camera_pitch = -0.05
+		CameraMode.AERIAL:
+			# High wide shot for sightseeing.
+			camera_distance = 21.0
+			camera_pitch = -0.82
+	var tutorial := get_tree().get_first_node_in_group("tutorial_ui")
+	if tutorial != null and tutorial.has_method("show_toast"):
+		tutorial.call("show_toast", "Camera: %s  -  press V to switch" % CAMERA_MODE_NAMES[int(camera_mode)])
 
 
 func _toggle_headlamp() -> void:

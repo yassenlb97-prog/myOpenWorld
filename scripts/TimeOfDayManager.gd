@@ -25,6 +25,10 @@ var night: float = 0.0
 var golden: float = 0.0
 var twilight: float = 0.0
 var sun_elevation: float = 0.0
+# Latest sun state shared with the ocean shader through WeatherSystem.gd.
+var sun_light_dir: Vector3 = Vector3(0.35, 0.62, 0.40)
+var sun_light_color: Color = Color(1.0, 0.92, 0.80)
+var sun_light_energy: float = 1.4
 
 var _sun: DirectionalLight3D = null
 var _moon: DirectionalLight3D = null
@@ -412,6 +416,7 @@ func _apply_time_of_day() -> void:
 	if _sun != null:
 		var sun_visible := smoothstep(-0.095, -0.02, sun_elevation)
 		_sun.visible = sun_visible > 0.002
+		sun_light_energy = 0.0
 		if _sun.visible:
 			# Afterglow: keep the key light just above the horizon right after
 			# sundown (and just before sunrise) so twilight stays readable.
@@ -432,6 +437,9 @@ func _apply_time_of_day() -> void:
 			var sun_energy: float = lerpf(0.95, 1.55, smoothstep(0.0, 0.65, sun_elevation)) * lerpf(1.0, 0.55, afterglow)
 			_sun.light_energy = sun_visible * sun_energy * weather_light
 			_sun.light_color = _sun_color(sun_elevation, weather_sky, afterglow)
+			sun_light_dir = to_sun_light
+			sun_light_color = _sun.light_color
+			sun_light_energy = _sun.light_energy
 
 	# --- Moon --------------------------------------------------------------
 	if _moon != null:
@@ -522,6 +530,19 @@ func apply_save_data(data: Dictionary) -> void:
 	time_hours = fposmod(float(data.get("time_hours", time_hours)), 24.0)
 	set_quality_level(int(data.get("quality", int(quality_level))))
 	_apply_time_of_day()
+
+
+## Sun and sky data for the ocean shader (u_sun_dir, u_sun_color, u_sun_intensity, u_sky_tint).
+func get_water_sun_state() -> Dictionary:
+	var horizon := Color(0.62, 0.78, 0.94)
+	if _sky_mat != null:
+		horizon = _sky_mat.sky_horizon_color
+	return {
+		"dir": sun_light_dir.normalized(),
+		"color": sun_light_color,
+		"intensity": clampf(sun_light_energy * 0.85, 0.0, 1.6),
+		"sky": horizon.lerp(Color(0.62, 0.78, 0.94), 0.35),
+	}
 
 
 ## HH:MM display string for the HUD.

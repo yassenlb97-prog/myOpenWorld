@@ -395,7 +395,7 @@ func _build_ui() -> void:
 	hints_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
 
 	var hints := _make_label(
-		"W  Forward   S  Back   A / D  Left / Right   Shift  Sprint   Space  Jump   C  Crouch   Click  Sword   Right Click  Block / Parry   Wheel  Zoom\nE  Talk   J  Quests   M  Map   F  Torch   T  Weather   G  Quality   [ ]  Time   F5  Save   Esc  Mouse",
+		"W  Forward   S  Back   A / D  Left / Right   Shift  Sprint   Space  Jump   C  Crouch   Click  Sword   Right Click  Block / Parry   Wheel  Zoom   V  Camera\nE  Talk   J  Quests   M  Map   F  Torch   T  Weather   G  Quality   [ ]  Time   F5  Save   Esc  Mouse",
 		12, TEXT_HINT_COLOR
 	)
 	hints.name = "HintsLabel"

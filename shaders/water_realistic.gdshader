@@ -1,15 +1,34 @@
 shader_type spatial;
-render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
+render_mode blend_mix, cull_disabled, depth_draw_always, diffuse_burley, specular_schlick_ggx;
 
-// Opaque water surface with layered waves, depth tint, deep shoreline foam,
-// strong grazing reflections for sunset/moonlight, and SSR support.
-uniform vec4 shallow_color : source_color = vec4(0.12, 0.50, 0.48, 1.0);
-uniform vec4 deep_color : source_color = vec4(0.025, 0.19, 0.33, 1.0);
+// ---------------------------------------------------------------------------
+// Stylized semi-realistic ocean.
+// Multi-layered Gerstner waves, smooth analytic normals, Fresnel sky
+// reflection/translucency, sun specular glints on crests and light foam.
+// Shared animation uniforms (pushed every frame by WeatherSystem.gd):
+//   u_time, u_wind_dir, foam_width, rain_amount, wetness
+// Sun hook uniforms (pushed by WeatherSystem.gd from TimeOfDayManager.gd):
+//   u_sun_dir, u_sun_color, u_sun_intensity, u_sky_tint
+// ---------------------------------------------------------------------------
+
+uniform vec4 shallow_color : source_color = vec4(0.10, 0.46, 0.45, 1.0);
+uniform vec4 deep_color : source_color = vec4(0.02, 0.16, 0.29, 1.0);
 uniform vec4 foam_color : source_color = vec4(0.90, 0.95, 0.97, 1.0);
+uniform vec4 u_sky_tint : source_color = vec4(0.62, 0.78, 0.94, 1.0);
+
+// Shared with foliage_wind.gdshader.
+uniform float u_time = 0.0;
+uniform vec2 u_wind_dir = vec2(0.82, 0.57);
+
+// Sun light hook for the golden glint path.
+uniform vec3 u_sun_dir = vec3(0.35, 0.62, 0.40);
+uniform vec3 u_sun_color = vec3(1.0, 0.86, 0.68);
+uniform float u_sun_intensity = 1.0;
 
 uniform float wave_scale = 1.0;
 uniform float wave_speed = 1.0;
 uniform float wave_strength = 1.0;
+uniform float wave_steepness = 0.55;
 uniform float foam_width = 2.0;
 uniform float depth_tint_distance = 3.8;
 uniform float roughness_min = 0.07;
@@ -20,6 +39,8 @@ uniform float rain_amount = 0.0;
 uniform sampler2D depth_texture : hint_depth_texture, filter_linear_mipmap;
 
 varying vec3 v_world_pos;
+varying vec3 v_world_normal;
+varying float v_crest;
 
 float hash21(vec2 p) {
 	p = fract(p * vec2(123.34, 456.21));
@@ -35,72 +56,87 @@ float noise2(vec2 p) {
 		mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), u.x), u.y);
 }
 
-float wave_height(vec2 p, float t) {
-	float h = 0.0;
-	h += sin(dot(p, vec2(0.86, 0.51)) * 0.085 + t * 0.72) * 0.55;
-	h += sin(dot(p, vec2(-0.42, 0.91)) * 0.17 + t * 1.05) * 0.28;
-	h += sin(dot(p, vec2(0.95, -0.31)) * 0.33 - t * 1.40) * 0.12;
-	h += sin(dot(p, vec2(-0.70, -0.71)) * 0.61 + t * 1.90) * 0.05;
-	return h * wave_strength;
+vec2 rotate2(vec2 v, float angle) {
+	float c = cos(angle);
+	float s = sin(angle);
+	return vec2(v.x * c - v.y * s, v.x * s + v.y * c);
 }
 
-// Broad swell gradient.
-vec2 wave_slope(vec2 p, float t) {
-	vec2 g = vec2(0.0);
-	g += vec2(0.86, 0.51) * cos(dot(p, vec2(0.86, 0.51)) * 0.38 + t * 1.15) * 0.070;
-	g += vec2(-0.42, 0.91) * cos(dot(p, vec2(-0.42, 0.91)) * 0.71 + t * 1.55) * 0.060;
-	g += vec2(0.95, -0.31) * cos(dot(p, vec2(0.95, -0.31)) * 1.43 - t * 2.20) * 0.044;
-	g += vec2(-0.70, -0.71) * cos(dot(p, vec2(-0.70, -0.71)) * 2.65 + t * 2.90) * 0.036;
-	return g;
+// One Gerstner wave. Displaces the vertex and accumulates the tangent and
+// binormal so the normal follows the displaced surface.
+void gerstner_wave(vec2 p, vec2 dir, float wavelength, float amplitude, float steepness, float speed, float t,
+		inout vec3 disp, inout vec3 tangent, inout vec3 binormal) {
+	float k = 6.2831853 / max(wavelength, 0.001);
+	float w = sqrt(9.81 * k) * speed;
+	float a = k * dot(dir, p) - w * t;
+	float s = sin(a);
+	float c = cos(a);
+	float qa = steepness * amplitude;
+
+	disp.x += qa * dir.x * c;
+	disp.z += qa * dir.y * c;
+	disp.y += amplitude * s;
+
+	float wa = k * amplitude * c;
+	float qak = steepness * k * amplitude * s;
+	tangent.x -= qak * dir.x * dir.x;
+	tangent.y += wa * dir.x;
+	tangent.z -= qak * dir.x * dir.y;
+	binormal.x -= qak * dir.x * dir.y;
+	binormal.y += wa * dir.y;
+	binormal.z -= qak * dir.y * dir.y;
 }
 
-// Second, faster layer of crossing wavelets with a different heading.
-vec2 wave_slope_detail(vec2 p, float t) {
+// Small wind-aligned ripples for moving surface detail.
+vec2 ripple_slope(vec2 p, float t, vec2 wd) {
+	vec2 side = vec2(-wd.y, wd.x);
 	vec2 g = vec2(0.0);
-	g += vec2(0.62, -0.78) * cos(dot(p, vec2(0.62, -0.78)) * 1.95 + t * 2.45) * 0.030;
-	g += vec2(-0.91, -0.41) * cos(dot(p, vec2(-0.91, -0.41)) * 3.20 - t * 3.10) * 0.022;
-	g += vec2(0.25, 0.97) * cos(dot(p, vec2(0.25, 0.97)) * 4.80 + t * 3.85) * 0.016;
+	g += wd * cos(dot(p, wd) * 0.62 + t * 1.75) * 0.070;
+	g += side * cos(dot(p, side) * 0.78 - t * 1.45) * 0.050;
+	g += wd * cos(dot(p, wd) * 1.55 + t * 2.65) * 0.030;
+	g += side * cos(dot(p, side) * 2.10 - t * 2.35) * 0.022;
+	g += normalize(wd + side * 0.6) * cos(dot(p, wd + side * 0.6) * 3.20 + t * 3.40) * 0.014;
 	return g;
 }
 
 void vertex() {
-	vec3 world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	float t = TIME * wave_speed;
-	float swell = wave_height(world.xz * wave_scale, t) * 0.42;
-	VERTEX.y += swell;
-	v_world_pos = world + vec3(0.0, swell, 0.0);
+	vec2 wd = normalize(u_wind_dir + vec2(0.0001, 0.0));
+	vec2 p = VERTEX.xz * wave_scale;
+	float t = u_time * wave_speed;
+	float s = wave_strength;
+
+	vec3 disp = vec3(0.0);
+	vec3 tangent = vec3(1.0, 0.0, 0.0);
+	vec3 binormal = vec3(0.0, 0.0, 1.0);
+
+	// Main swell follows the wind, three crossing wave trains break it up.
+	gerstner_wave(p, wd, 48.0, 0.62 * s, wave_steepness, 0.85, t, disp, tangent, binormal);
+	gerstner_wave(p, rotate2(wd, 0.66), 27.0, 0.30 * s, wave_steepness * 0.90, 1.00, t, disp, tangent, binormal);
+	gerstner_wave(p, rotate2(wd, -0.92), 15.0, 0.16 * s, wave_steepness * 0.80, 1.20, t, disp, tangent, binormal);
+	gerstner_wave(p, rotate2(wd, 1.66), 8.0, 0.075 * s, wave_steepness * 0.70, 1.45, t, disp, tangent, binormal);
+
+	VERTEX.xz += disp.xz / max(wave_scale, 0.001);
+	VERTEX.y += disp.y;
+
+	vec3 n = normalize(cross(binormal, tangent));
+	vec4 world = MODEL_MATRIX * vec4(VERTEX, 1.0);
+	v_world_pos = world.xyz;
+	v_world_normal = normalize((MODEL_MATRIX * vec4(n, 0.0)).xyz);
+	v_crest = clamp(disp.y / max(0.9 * s, 0.001), -1.0, 1.0);
 }
 
 void fragment() {
-	float t = TIME * wave_speed;
+	vec2 wd = normalize(u_wind_dir + vec2(0.0001, 0.0));
+	float t = u_time * wave_speed;
 	vec2 p = v_world_pos.xz * wave_scale;
 	float cam_dist = length(VERTEX);
 
-	// Layered moving normals: swell + crossing wavelets + two noise fields.
-	vec2 g = wave_slope(p, t);
-	float detail_fade = 1.0 / (1.0 + cam_dist * 0.012);
-	g += wave_slope_detail(p, t) * (0.55 + 0.35 * detail_fade);
+	// --- Normal: Gerstner surface + moving wind ripples --------------------
+	vec2 g = ripple_slope(p, t, wd);
+	g *= wave_strength * mix(1.0, 0.42, smoothstep(120.0, 900.0, cam_dist));
+	vec3 n = normalize(v_world_normal + vec3(-g.x, 0.0, -g.y));
 
-	vec2 drift_a = vec2(t * 0.35, -t * 0.28);
-	float n0 = noise2(p * 1.7 + drift_a);
-	float nx = noise2((p + vec2(0.15, 0.0)) * 1.7 + drift_a);
-	float nz = noise2((p + vec2(0.0, 0.15)) * 1.7 + drift_a);
-	g += vec2(n0 - nx, n0 - nz) * 0.52 * detail_fade;
-
-	vec2 drift_b = vec2(-t * 0.46, t * 0.39);
-	float m0 = noise2(p * 3.4 + drift_b);
-	float mx = noise2((p + vec2(0.09, 0.0)) * 3.4 + drift_b);
-	float mz = noise2((p + vec2(0.0, 0.09)) * 3.4 + drift_b);
-	g += vec2(m0 - mx, m0 - mz) * 0.34 * detail_fade * detail_fade;
-
-	// Flatness fades far-away slopes to stop normal aliasing at the horizon.
-	float far_flat = 1.0 / (1.0 + cam_dist * 0.0045);
-	g *= wave_strength * mix(1.0, 0.45, smoothstep(120.0, 900.0, cam_dist));
-
-	vec3 n = normalize(vec3(-g.x, 1.0, -g.y));
-	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
-
-	// Reconstruct the distance of the opaque scene behind this water pixel.
+	// --- Scene depth behind the water -------------------------------------
 	float raw_depth = texture(depth_texture, SCREEN_UV).x;
 	vec3 ndc = vec3(SCREEN_UV * 2.0 - 1.0, raw_depth);
 	vec4 scene_view = INV_PROJECTION_MATRIX * vec4(ndc, 1.0);
@@ -114,47 +150,60 @@ void fragment() {
 
 	float depth_factor = 1.0 - exp(-depth_diff / max(depth_tint_distance, 0.01));
 	vec3 body = mix(shallow_color.rgb, deep_color.rgb, depth_factor);
-
-	// Rain slightly darkens the surface.
 	body *= mix(1.0, 0.84, clamp(wetness, 0.0, 1.0));
 
-	// Fresnel pushes grazing angles toward brighter sky reflections.
+	// --- Fresnel reflection of the sky ------------------------------------
 	vec3 camera_pos = INV_VIEW_MATRIX[3].xyz;
 	vec3 view_dir = normalize(camera_pos - v_world_pos);
-	float fresnel = pow(1.0 - clamp(dot(n, view_dir), 0.0, 1.0), 5.0);
-	body = mix(body, body * 0.76 + vec3(0.050, 0.095, 0.130), fresnel * 0.40);
+	float ndotv = clamp(dot(n, view_dir), 0.0, 1.0);
+	float fresnel = pow(1.0 - ndotv, 5.0);
+	vec3 sky_reflection = u_sky_tint.rgb * (0.72 + 0.28 * u_sun_intensity);
+	body = mix(body, sky_reflection, clamp(fresnel * 0.82 + 0.04, 0.0, 0.92));
 
-	// Deep shoreline foam: foam bands reach further out into the shallows.
+	// --- Foam: shoreline, light crest foam and rain pitting ---------------
 	float shore_noise = noise2(p * 0.85 + vec2(t * 0.25, -t * 0.18));
 	float foam_reach = foam_width * (1.15 + 0.55 * shore_noise);
 	float shoreline = 1.0 - smoothstep(0.0, foam_reach, depth_diff);
 	float foam_pattern = 0.56 + 0.44 * sin(depth_diff * 4.2 - t * 2.1 + shore_noise * 6.2831);
 	float foam = shoreline * smoothstep(0.08, 0.68, foam_pattern);
-	// Bright leading edge right at the shore.
 	foam = max(foam, (1.0 - smoothstep(0.0, foam_width * 0.42, depth_diff)) * 0.92);
-	// A second broken line of foam a little further into the lake.
+
 	float band_pos = foam_width * (0.78 + 0.30 * shore_noise);
 	float second_band = exp(-pow((depth_diff - band_pos) / max(foam_width * 0.20, 0.05), 2.0));
 	second_band *= smoothstep(0.35, 0.72, noise2(p * 1.25 - vec2(t * 0.20, t * 0.16)));
-	foam = max(foam, second_band * 0.52);
+	foam = max(foam, second_band * 0.50);
 
-	// A little crest foam and rain pitting.
-	float crest = smoothstep(0.78, 0.98, noise2(p * 0.55 + vec2(t * 0.22, t * 0.17)));
-	foam = clamp(foam + crest * depth_factor * 0.11, 0.0, 1.0);
+	// Light foam on the higher part of the swell.
+	float crest = smoothstep(0.30, 0.85, v_crest * 0.5 + 0.5);
+	float crest_noise = smoothstep(0.42, 0.78, noise2(p * 0.72 + vec2(t * 0.22, -t * 0.17)));
+	foam = clamp(foam + crest * crest_noise * 0.42, 0.0, 1.0);
+
 	float rain_pit = smoothstep(0.62, 0.82, noise2(p * 7.0 + vec2(t * 3.1, -t * 2.4)) * noise2(p * 11.0 - vec2(t * 2.2, t * 2.9)));
 	foam = clamp(foam + rain_amount * rain_pit * 0.22 * (0.25 + 0.75 * depth_factor), 0.0, 1.0);
+	foam *= 1.0 - smoothstep(140.0, 420.0, cam_dist);
 
-	// Fade shoreline foam far away so the horizon stays clean.
-	foam *= 1.0 - smoothstep(120.0, 360.0, cam_dist);
+	// --- Sun specular glints on the wave crests ---------------------------
+	vec3 sun_dir = normalize(u_sun_dir + vec3(0.0, 0.0001, 0.0));
+	vec3 reflect_dir = reflect(-view_dir, n);
+	float sun_align = max(dot(reflect_dir, sun_dir), 0.0);
+	float glint = pow(sun_align, 160.0) * 1.5 + pow(sun_align, 24.0) * 0.16;
+	float sparkle = pow(sun_align, 60.0) * smoothstep(0.45, 0.90, v_crest * 0.5 + 0.5) * 0.7;
+	vec3 sun_glint = u_sun_color * (glint + sparkle) * u_sun_intensity;
 
-	// Low roughness + high specular at grazing angles gives crisp sun and moon
-	// glitter paths on the water, which SSR and the procedural sky pick up.
+	// --- Roughness / specular response ------------------------------------
 	float base_rough = mix(roughness_min, roughness_max, depth_factor);
-	float reflect_rough = mix(base_rough, max(roughness_min * 0.50, 0.022), clamp(fresnel * 1.15 + 0.18, 0.0, 1.0));
-	reflect_rough += clamp(wetness, 0.0, 1.0) * 0.015 + (1.0 - far_flat) * 0.055 + foam * 0.40;
+	float reflect_rough = mix(base_rough, max(roughness_min * 0.45, 0.02), clamp(fresnel * 1.15 + 0.18, 0.0, 1.0));
+	reflect_rough += clamp(wetness, 0.0, 1.0) * 0.012 + foam * 0.38;
 
+	// Fresnel translucency: clear turquoise shallows, solid teal deep water.
+	float alpha = mix(0.60, 0.97, smoothstep(0.05, 0.85, depth_factor));
+	alpha = clamp(mix(alpha, 1.0, foam), 0.0, 1.0);
+
+	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
 	ALBEDO = mix(body, foam_color.rgb, foam);
+	EMISSION = sun_glint * (1.0 - foam * 0.65);
 	ROUGHNESS = clamp(reflect_rough, 0.02, 1.0);
 	SPECULAR = 0.92;
 	METALLIC = 0.0;
+	ALPHA = alpha;
 }

@@ -122,7 +122,12 @@ func _process(delta: float) -> void:
 		var quality_text := "High"
 		if _time_manager != null and _time_manager.has_method("get_quality_name"):
 			quality_text = str(_time_manager.call("get_quality_name"))
-		_fps_label.text = "%d FPS  ·  Quality: %s" % [int(round(Engine.get_frames_per_second())), quality_text]
+		var fps_value := Engine.get_frames_per_second()
+		var frame_ms := 1000.0 / maxf(fps_value, 1.0)
+		var draw_calls := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
+		var primitives := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
+		var video_mem_mb := float(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED)) / (1024.0 * 1024.0)
+		_fps_label.text = "%d FPS (%.1f ms)  ·  DC %d  ·  Tris %d  ·  VRAM %.0f MB  ·  Quality: %s" % [int(round(fps_value)), frame_ms, draw_calls, primitives, video_mem_mb, quality_text]
 
 	if _player != null:
 		if _player.has_method("get_camera_yaw"):

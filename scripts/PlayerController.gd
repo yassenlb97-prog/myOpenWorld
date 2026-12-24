@@ -49,6 +49,18 @@ var input_locked: bool = false
 var camera_yaw: float = 0.0
 var camera_pitch: float = -0.24
 
+# Public combat / progression state for HUD, enemies, and save files.
+var max_hp: float = 100.0
+var hp: float = 100.0
+var hurt_flash: float = 0.0
+var is_blocking: bool = false
+var block_count: int = 0
+var parry_count: int = 0
+var level: int = 1
+var xp: int = 0
+var gold: int = 0
+var kills: int = 0
+
 var _crouching: bool = false
 var _coyote_timer: float = 0.0
 var _jump_buffer: float = 0.0
@@ -83,6 +95,12 @@ var _current_anim: String = ""
 var _attack_time: float = 0.0
 var _attack_cooldown: float = 0.0
 var _attack_hit_done: bool = false
+var _block_time: float = 0.0
+var _last_hurt_ms: int = -100000
+var _shake: float = 0.0
+var _hitstop_until_ms: int = 0
+
+const PARRY_WINDOW := 0.22
 
 
 func _ready() -> void:
@@ -134,13 +152,26 @@ func _unhandled_input(event: InputEvent) -> void:
 			camera_pitch = clampf(camera_pitch - motion.relative.y * mouse_sensitivity, min_pitch, max_pitch)
 	elif event is InputEventMouseButton:
 		var button := event as InputEventMouseButton
-		if button.pressed and button.button_index == MOUSE_BUTTON_LEFT:
-			if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+			if button.pressed and button.button_index == MOUSE_BUTTON_LEFT:
 				Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 				get_viewport().set_input_as_handled()
-			elif not input_locked:
+			return
+		if button.button_index == MOUSE_BUTTON_LEFT:
+			if button.pressed and not input_locked:
 				_start_attack()
 				get_viewport().set_input_as_handled()
+		elif button.button_index == MOUSE_BUTTON_RIGHT:
+			if input_locked:
+				return
+			if button.pressed:
+				_start_block()
+			else:
+				_stop_block()
+		elif button.pressed and button.button_index == MOUSE_BUTTON_WHEEL_UP:
+			camera_distance = clampf(camera_distance - 0.5, 3.4, 9.0)
+		elif button.pressed and button.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			camera_distance = clampf(camera_distance + 0.5, 3.4, 9.0)
 	elif event is InputEventKey:
 		var key := event as InputEventKey
 		if not key.pressed or key.echo:
@@ -214,6 +245,8 @@ func _physics_process(delta: float) -> void:
 		target_speed = sprint_speed
 	elif is_exhausted:
 		target_speed = walk_speed * 0.82
+	if is_blocking:
+		target_speed = minf(target_speed, walk_speed * 0.6)
 	var target_horizontal := direction * target_speed if has_input else Vector3.ZERO
 
 	var horizontal := Vector3(velocity.x, 0.0, velocity.z)
@@ -255,12 +288,34 @@ func _physics_process(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
+	# Release a short hit-stop freeze once its real-time window has passed.
+	if _hitstop_until_ms > 0 and Time.get_ticks_msec() >= _hitstop_until_ms:
+		_hitstop_until_ms = 0
+		Engine.time_scale = 1.0
+
+	# Combat feedback timers and slow out-of-combat health regeneration.
+	if is_blocking:
+		_block_time += delta
+	hurt_flash = maxf(hurt_flash - delta * 1.9, 0.0)
+	if hp > 0.0 and hp < max_hp and Time.get_ticks_msec() - _last_hurt_ms > 6000:
+		hp = minf(hp + 4.0 * delta, max_hp)
+
 	# Camera orbit and smooth height / FOV changes.
 	_camera_pivot.rotation.y = camera_yaw
 	var target_height := crouch_camera_height if _crouching else camera_height
 	_current_cam_height = lerpf(_current_cam_height, target_height, 1.0 - exp(-camera_smoothing * delta))
 	_camera_pivot.position.y = _current_cam_height
 	_spring_arm.rotation.x = camera_pitch
+	_spring_arm.spring_length = camera_distance
+
+	# Short camera shake on hits, blocks, and parries.
+	_shake = maxf(_shake - delta * 3.4, 0.0)
+	if _shake > 0.001:
+		_camera.h_offset = randf_range(-1.0, 1.0) * _shake * 0.14
+		_camera.v_offset = randf_range(-1.0, 1.0) * _shake * 0.14
+	else:
+		_camera.h_offset = 0.0
+		_camera.v_offset = 0.0
 
 	var target_fov := sprint_fov if (is_sprinting and is_on_floor()) else base_fov
 	if _crouching:
@@ -304,6 +359,9 @@ func _respawn() -> void:
 	_attack_time = 0.0
 	_attack_cooldown = 0.0
 	_attack_hit_done = false
+	is_blocking = false
+	_block_time = 0.0
+	hp = max_hp
 	global_position = _spawn_position
 	camera_yaw = _spawn_yaw
 	camera_pitch = default_camera_pitch
@@ -521,12 +579,24 @@ func _play_anim(anim_name: String, restart: bool = false) -> void:
 # Save / load support
 # =============================================================================
 
+func _exit_tree() -> void:
+	if Engine.time_scale < 0.99:
+		Engine.time_scale = 1.0
+
+
 func get_save_data() -> Dictionary:
 	return {
 		"position": [global_position.x, global_position.y, global_position.z],
 		"camera_yaw": camera_yaw,
 		"camera_pitch": camera_pitch,
-		"stamina": stamina
+		"stamina": stamina,
+		"hp": hp,
+		"max_hp": max_hp,
+		"level": level,
+		"xp": xp,
+		"gold": gold,
+		"kills": kills,
+		"camera_distance": camera_distance
 	}
 
 
@@ -548,6 +618,15 @@ func apply_save_data(data: Dictionary) -> void:
 	_attack_time = 0.0
 	_attack_cooldown = 0.0
 	_attack_hit_done = false
+	max_hp = maxf(float(data.get("max_hp", 100.0)), 1.0)
+	hp = clampf(float(data.get("hp", max_hp)), 1.0, max_hp)
+	level = maxi(int(data.get("level", 1)), 1)
+	xp = maxi(int(data.get("xp", 0)), 0)
+	gold = maxi(int(data.get("gold", 0)), 0)
+	kills = maxi(int(data.get("kills", 0)), 0)
+	camera_distance = clampf(float(data.get("camera_distance", 5.6)), 3.4, 9.0)
+	is_blocking = false
+	hurst_flash = 0.0
 
 
 func reset_to_spawn() -> void:
@@ -555,6 +634,18 @@ func reset_to_spawn() -> void:
 	is_exhausted = false
 	is_sprinting = false
 	_crouching = false
+	max_hp = 100.0
+	hp = max_hp
+	level = 1
+	xp = 0
+	gold = 0
+	kills = 0
+	block_count = 0
+	parry_count = 0
+	is_blocking = false
+	hurst_flash = 0.0
+	camera_distance = 5.6
+	_avatar.scale = Vector3.ONE
 	_respawn()
 
 
@@ -565,16 +656,98 @@ func reset_to_spawn() -> void:
 func _start_attack() -> void:
 	if _attack_cooldown > 0.0 or input_locked or get_tree().paused:
 		return
-	_attack_cooldown = 0.9
-	_attack_time = 0.62
+	_attack_cooldown = 0.62
+	_attack_time = 0.56
 	_attack_hit_done = false
+	is_blocking = false
 	_play_anim("attack", true)
+	_play_sfx("swing", -8.0)
+
+
+func _start_block() -> void:
+	if get_tree().paused or _attack_time > 0.0:
+		return
+	is_blocking = true
+	_block_time = 0.0
+	block_count += 1
+	_target_avatar_yaw = camera_yaw
+	_avatar.rotation.y = camera_yaw
+
+
+func _stop_block() -> void:
+	is_blocking = false
+
+
+## Called by enemies. Returns 0 for a normal hit, 1 for a block, 2 for a parry.
+func take_damage(amount: float, from_position: Vector3) -> int:
+	if get_tree().paused or hp <= 0.0:
+		return 0
+	if is_blocking:
+		var to_attacker := from_position - global_position
+		to_attacker.y = 0.0
+		var facing := Vector3(-sin(_avatar.rotation.y), 0.0, -cos(_avatar.rotation.y))
+		if to_attacker.length() > 0.01 and facing.dot(to_attacker.normalized()) > 0.05:
+			if _block_time <= PARRY_WINDOW:
+				parry_count += 1
+				_shake = maxf(_shake, 0.55)
+				_play_sfx("block", -3.0)
+				_spawn_floating_text("PARRY", Color(1.0, 0.90, 0.45), global_position + Vector3(0.0, 2.2, 0.0))
+				return 2
+			amount *= 0.25
+			_shake = maxf(_shake, 0.25)
+			_play_sfx("block", -8.0)
+			_spawn_floating_text("Blocked", Color(0.75, 0.85, 1.0), global_position + Vector3(0.0, 2.2, 0.0))
+			hp = maxf(hp - amount, 1.0)
+			_last_hurt_ms = Time.get_ticks_msec()
+			hurst_flash = maxf(hurt_flash, 0.35)
+			return 1
+	hp = maxf(hp - amount, 0.0)
+	_last_hurt_ms = Time.get_ticks_msec()
+	hurst_flash = 1.0
+	_shake = maxf(_shake, 0.6)
+	_play_sfx("hurt", -4.0)
+	_spawn_floating_text("-%d" % int(round(amount)), Color(1.0, 0.42, 0.36), global_position + Vector3(0.0, 2.1, 0.0))
+	if hp <= 0.0:
+		_defeat()
+	return 0
+
+
+func _defeat() -> void:
+	_spawn_floating_text("You fell...", Color(1.0, 0.55, 0.45), global_position + Vector3(0.0, 2.4, 0.0))
+	_notify_toast("You fell. The wayfarer wakes at the camp.")
+	_respawn()
+
+
+func xp_to_next() -> int:
+	return 100 + (level - 1) * 85
+
+
+func grant_kill_rewards(enemy_name: String, xp_gain: int, gold_gain: int) -> void:
+	kills += 1
+	gold += gold_gain
+	xp += xp_gain
+	_spawn_floating_text("+%d XP  +%d Gold" % [xp_gain, gold_gain], Color(1.0, 0.86, 0.45), global_position + Vector3(0.0, 2.35, 0.0))
+	var leveled := false
+	while true:
+		var need := xp_to_next()
+		if xp < need:
+			break
+		xp -= need
+		level += 1
+		max_hp += 10.0
+		hp = max_hp
+		leveled = true
+	if leveled:
+		_play_sfx("chime", -3.0)
+		_spawn_floating_text("LEVEL UP  ·  Lv %d" % level, Color(1.0, 0.92, 0.55), global_position + Vector3(0.0, 2.85, 0.0))
+		_notify_toast("Level up! You are now level %d." % level)
 
 
 ## Hits living enemies in a short cone in front of the player.
 func _apply_attack_hit() -> void:
 	var facing := Vector3(-sin(_avatar.rotation.y), 0.0, -cos(_avatar.rotation.y)).normalized()
 	var damage := 34.0
+	var hits := 0
 	for node in get_tree().get_nodes_in_group("enemy"):
 		var enemy := node as Node3D
 		if enemy == null or not is_instance_valid(enemy):
@@ -588,3 +761,46 @@ func _apply_attack_hit() -> void:
 			continue
 		if enemy.has_method("take_hit"):
 			enemy.call("take_hit", damage, global_position)
+			hits += 1
+			_spawn_floating_text("%d" % int(damage), Color(1.0, 0.95, 0.82), enemy.global_position + Vector3(0.0, 1.9, 0.0))
+	if hits > 0:
+		_play_sfx("hit", -3.0)
+		_shake = maxf(_shake, 0.35)
+		_hitstop_until_ms = Time.get_ticks_msec() + 55
+		Engine.time_scale = 0.08
+
+
+func _spawn_floating_text(text: String, color: Color, world_pos: Vector3) -> void:
+	var label := Label3D.new()
+	label.text = text
+	label.font_size = 48
+	label.outline_size = 12
+	label.pixel_size = 0.0022
+	label.fixed_size = true
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.no_depth_test = true
+	label.modulate = color
+	label.outline_modulate = Color(0.03, 0.02, 0.02, 0.95)
+	var host: Node = get_parent()
+	if host == null:
+		host = self
+	host.add_child(label)
+	label.global_position = world_pos
+	var tween := label.create_tween()
+	tween.set_parallel(true)
+	tween.tween_property(label, "global_position", world_pos + Vector3(0.0, 1.1, 0.0), 0.75).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(label, "modulate:a", 0.0, 0.75).set_ease(Tween.EASE_IN)
+	tween.tween_property(label, "outline_modulate:a", 0.0, 0.75)
+	tween.chain().tween_callback(label.queue_free)
+
+
+func _play_sfx(sound_name: String, volume_db: float = -7.0) -> void:
+	var audio := get_tree().get_first_node_in_group("audio")
+	if audio != null and audio.has_method("play_sfx"):
+		audio.call("play_sfx", sound_name, volume_db)
+
+
+func _notify_toast(text: String) -> void:
+	var ui := get_tree().get_first_node_in_group("tutorial_ui")
+	if ui != null and ui.has_method("show_toast"):
+		ui.call("show_toast", text)

@@ -1,4 +1,4 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene load_steps=22 format=3]
 
 [ext_resource type="Script" path="res://scripts/TimeOfDayManager.gd" id="1_tod"]
 [ext_resource type="Script" path="res://scripts/WorldGenerator.gd" id="2_world"]
@@ -15,6 +15,8 @@
 [ext_resource type="Script" path="res://scripts/WorldMapUI.gd" id="13_worldmap"]
 [ext_resource type="Script" path="res://scripts/EnemyManager.gd" id="14_enemy"]
 [ext_resource type="Script" path="res://scripts/MainMenu.gd" id="15_menu"]
+[ext_resource type="Script" path="res://scripts/AudioManager.gd" id="16_audio"]
+[ext_resource type="Script" path="res://scripts/TutorialUI.gd" id="17_tutorial"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_water"]
 resource_local_to_scene = true
@@ -113,6 +115,9 @@ script = ExtResource("10_npcs")
 [node name="Enemies" type="Node3D" parent="."]
 script = ExtResource("14_enemy")
 
+[node name="Audio" type="Node" parent="."]
+script = ExtResource("16_audio")
+
 [node name="Player" type="CharacterBody3D" parent="." groups=["player"]]
 collision_layer = 2
 collision_mask = 1
@@ -155,6 +160,9 @@ spot_range = 32.0
 spot_attenuation = 0.9
 spot_angle = 30.0
 spot_angle_attenuation = 1.1
+
+[node name="TutorialUI" type="CanvasLayer" parent="."]
+script = ExtResource("17_tutorial")
 
 [node name="HUD" type="CanvasLayer" parent="."]
 script = ExtResource("6_hud")

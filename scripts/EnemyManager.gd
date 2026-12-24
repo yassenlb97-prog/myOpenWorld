@@ -43,6 +43,7 @@ func _ready() -> void:
 		var center: Vector2 = spawn.get("pos", Vector2.ZERO) as Vector2
 		var radius := float(spawn.get("radius", 8.0))
 		var category := String(definition.get("category", ""))
+		var enemy_level := maxi(int(definition.get("level", 1)), 1)
 		var points: Array[Vector3] = []
 		for p in range(4):
 			var angle := TAU * float(p) / 4.0 + float(i) * 0.7
@@ -52,9 +53,12 @@ func _ready() -> void:
 			"enemy_type": category,
 			"character_key": _character_for(category),
 			"display_name": String(definition.get("name", enemy_key.capitalize())),
-			"level": int(definition.get("level", 1)),
+			"level": enemy_level,
 			"max_hp": float(definition.get("hp", 60)),
-			"move_speed": 1.6 if category == "wolves" else 1.15,
+			"damage": float(definition.get("damage", 8)),
+			"xp_reward": enemy_level * 18 + 25,
+			"gold_reward": enemy_level * 4 + 6,
+			"move_speed": 1.9 if category == "wolves" else 1.3,
 			"patrol_points": points,
 			"terrain": _terrain
 		}

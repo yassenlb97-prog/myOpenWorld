@@ -89,6 +89,14 @@ var _stamina_root: Control = null
 var _stamina_bar: ProgressBar = null
 var _stamina_fill: StyleBoxFlat = null
 var _stamina_caption: Label = null
+var _hp_bar: ProgressBar = null
+var _hp_fill: StyleBoxFlat = null
+var _hp_caption: Label = null
+var _xp_bar: ProgressBar = null
+var _xp_fill: StyleBoxFlat = null
+var _level_label: Label = null
+var _gold_label: Label = null
+var _vignette: ColorRect = null
 
 var _stamina_alpha: float = 1.0
 var _last_slow_update_ms: int = -10000
@@ -145,6 +153,33 @@ func _process(delta: float) -> void:
 		_stamina_alpha = move_toward(_stamina_alpha, target_alpha, delta * fade_speed)
 		_stamina_root.modulate.a = _stamina_alpha
 
+		# Health, XP, level, gold, kills, and the hurt vignette.
+		var current_hp_value: Variant = _player.get("hp")
+		if current_hp_value != null:
+			var current_hp := float(current_hp_value)
+			var max_hp_value := maxf(float(_player.get("max_hp")), 1.0)
+			var hp_ratio := clampf(current_hp / max_hp_value, 0.0, 1.0)
+			_hp_bar.max_value = max_hp_value
+			_hp_bar.value = current_hp
+			if hp_ratio < 0.3:
+				_hp_fill.bg_color = Color(0.92, 0.24, 0.20, 0.96)
+			else:
+				_hp_fill.bg_color = Color(0.42, 0.78, 0.50, 0.96)
+			if bool(_player.get("is_blocking")):
+				_hp_caption.text = "HP  %d / %d   ·   BLOCKING" % [int(ceil(current_hp)), int(ceil(max_hp_value))]
+			else:
+				_hp_caption.text = "HP  %d / %d" % [int(ceil(current_hp)), int(ceil(max_hp_value))]
+			var p_level := int(_player.get("level"))
+			var p_xp := int(_player.get("xp"))
+			var xp_needed := 100
+			if _player.has_method("xp_to_next"):
+				xp_needed = maxi(int(_player.call("xp_to_next")), 1)
+			_xp_bar.max_value = xp_needed
+			_xp_bar.value = p_xp
+			_level_label.text = "Level %d  ·  %d / %d XP" % [p_level, p_xp, xp_needed]
+			_gold_label.text = "%d gold  ·  %d kills" % [int(_player.get("gold")), int(_player.get("kills"))]
+			_vignette.color = Color(0.62, 0.05, 0.03, clampf(float(_player.get("hurt_flash")), 0.0, 1.0) * 0.35)
+
 
 func _resolve_references() -> void:
 	if _player == null:
@@ -166,11 +201,92 @@ func _build_ui() -> void:
 	add_child(root)
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
+	# --- Damage vignette (behind the HUD) ------------------------------------
+	_vignette = ColorRect.new()
+	_vignette.name = "HurtVignette"
+	_vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_vignette.color = Color(0.62, 0.05, 0.03, 0.0)
+	root.add_child(_vignette)
+	_vignette.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
 	# --- Compass (top-left) --------------------------------------------------
 	_compass = CompassDisplay.new()
 	_compass.name = "Compass"
 	_compass.position = Vector2(16.0, 16.0)
 	root.add_child(_compass)
+
+	# --- Vitals (top-left, under the compass) --------------------------------
+	var vitals_panel := PanelContainer.new()
+	vitals_panel.name = "VitalsPanel"
+	vitals_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vitals_panel.add_theme_stylebox_override("panel", _panel_style(Color(0.025, 0.035, 0.05, 0.58), Color(1.0, 1.0, 1.0, 0.13), 10, 10))
+	root.add_child(vitals_panel)
+	vitals_panel.offset_left = 16.0
+	vitals_panel.offset_top = 90.0
+	vitals_panel.offset_right = 256.0
+	vitals_panel.offset_bottom = 164.0
+	vitals_panel.grow_vertical = Control.GROW_DIRECTION_END
+
+	var vitals_box := VBoxContainer.new()
+	vitals_box.add_theme_constant_override("separation", 4)
+	vitals_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vitals_panel.add_child(vitals_box)
+
+	var vitals_header := HBoxContainer.new()
+	vitals_header.add_theme_constant_override("separation", 8)
+	vitals_header.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vitals_box.add_child(vitals_header)
+
+	_level_label = _make_label("Level 1  ·  0 / 100 XP", 14, Color(1.0, 0.92, 0.78, 0.98))
+	_level_label.name = "LevelLabel"
+	_level_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vitals_header.add_child(_level_label)
+
+	_gold_label = _make_label("0 gold  ·  0 kills", 12, TEXT_DIM)
+	_gold_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	vitals_header.add_child(_gold_label)
+
+	_hp_caption = _make_label("HP  100 / 100", 11, TEXT_DIM)
+	_hp_caption.name = "HPCaption"
+	vitals_box.add_child(_hp_caption)
+
+	_hp_bar = ProgressBar.new()
+	_hp_bar.name = "HPBar"
+	_hp_bar.min_value = 0.0
+	_hp_bar.max_value = 100.0
+	_hp_bar.value = 100.0
+	_hp_bar.show_percentage = false
+	_hp_bar.custom_minimum_size = Vector2(220.0, 12.0)
+	_hp_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var hp_background := StyleBoxFlat.new()
+	hp_background.bg_color = Color(0.0, 0.0, 0.0, 0.50)
+	hp_background.border_color = Color(1.0, 1.0, 1.0, 0.14)
+	hp_background.set_border_width_all(1)
+	hp_background.set_corner_radius_all(6)
+	_hp_bar.add_theme_stylebox_override("background", hp_background)
+	_hp_fill = StyleBoxFlat.new()
+	_hp_fill.bg_color = Color(0.42, 0.78, 0.50, 0.96)
+	_hp_fill.set_corner_radius_all(6)
+	_hp_bar.add_theme_stylebox_override("fill", _hp_fill)
+	vitals_box.add_child(_hp_bar)
+
+	_xp_bar = ProgressBar.new()
+	_xp_bar.name = "XPBar"
+	_xp_bar.min_value = 0.0
+	_xp_bar.max_value = 100.0
+	_xp_bar.value = 0.0
+	_xp_bar.show_percentage = false
+	_xp_bar.custom_minimum_size = Vector2(220.0, 6.0)
+	_xp_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var xp_background := StyleBoxFlat.new()
+	xp_background.bg_color = Color(0.0, 0.0, 0.0, 0.45)
+	xp_background.set_corner_radius_all(3)
+	_xp_bar.add_theme_stylebox_override("background", xp_background)
+	_xp_fill = StyleBoxFlat.new()
+	_xp_fill.bg_color = Color(0.95, 0.78, 0.38, 0.95)
+	_xp_fill.set_corner_radius_all(3)
+	_xp_bar.add_theme_stylebox_override("fill", _xp_fill)
+	vitals_box.add_child(_xp_bar)
 
 	# --- Status readout (top-right) -----------------------------------------
 	var status_panel := PanelContainer.new()
@@ -279,7 +395,7 @@ func _build_ui() -> void:
 	hints_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
 
 	var hints := _make_label(
-		"W  Forward   S  Back   A / D  Left / Right   Shift  Sprint   Space  Jump   C  Crouch   Click  Sword\nE  Talk   J  Quests   M  Map   F  Torch   T  Weather   G  Quality   [ ]  Time   F5  Save   Esc  Mouse",
+		"W  Forward   S  Back   A / D  Left / Right   Shift  Sprint   Space  Jump   C  Crouch   Click  Sword   Right Click  Block / Parry   Wheel  Zoom\nE  Talk   J  Quests   M  Map   F  Torch   T  Weather   G  Quality   [ ]  Time   F5  Save   Esc  Mouse",
 		12, TEXT_HINT_COLOR
 	)
 	hints.name = "HintsLabel"

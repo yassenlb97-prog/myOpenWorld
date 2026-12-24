@@ -7,14 +7,14 @@ const SaveSystem = preload("res://scripts/SaveSystem.gd")
 const CharacterVisual = preload("res://scripts/CharacterVisual.gd")
 
 const AUTOSAVE_INTERVAL := 20.0
-const FOOTER_TEXT := "W  Forward   S  Back   A / D  Left / Right   Shift  Sprint   Space  Jump   Click  Sword   E  Talk   F5  Save   ·   Autosave is on"
+const FOOTER_TEXT := "W  Forward   S  Back   A / D  Left / Right   Shift  Sprint   Space  Jump   Click  Sword   Right Click  Block / Parry   E  Talk   F5  Save   ·   Autosave is on"
 const FOOTER_MISSING_FBX := "Character models are not imported yet: open this project in the Godot editor once so the FBX files load."
 const TITLE_TEXT := "ASHEN HORIZON"
 const SUBTITLE_TEXT := "VAELORA  ·  AGE OF THE VEILBREAK"
 const TITLE_COLOR := Color(0.96, 0.91, 0.80, 1.0)
 const DIM_TEXT := Color(0.76, 0.83, 0.90, 0.86)
 const ACCENT := Color(1.0, 0.72, 0.36, 1.0)
-const GAMEPLAY_UI := ["HUD", "DialogueUI", "QuestLogUI", "WorldMapUI"]
+const GAMEPLAY_UI := ["HUD", "TutorialUI", "DialogueUI", "QuestLogUI", "WorldMapUI"]
 
 var _settings: Dictionary = {"mouse_sensitivity": 0.0024, "quality": 0}
 var _menu_root: Control = null
@@ -86,6 +86,9 @@ func _on_play_pressed() -> void:
 	var weather := get_tree().get_first_node_in_group("weather")
 	if weather != null and weather.has_method("reset_to_start"):
 		weather.call("reset_to_start")
+	var tutorial := get_tree().get_first_node_in_group("tutorial_ui")
+	if tutorial != null and tutorial.has_method("reset_tutorial"):
+		tutorial.call("reset_tutorial")
 	_start_gameplay()
 
 
@@ -98,6 +101,9 @@ func _on_continue_pressed() -> void:
 		_continue_button.disabled = true
 		_show_toast("Save file could not be loaded")
 		return
+	var tutorial := get_tree().get_first_node_in_group("tutorial_ui")
+	if tutorial != null and tutorial.has_method("skip_tutorial"):
+		tutorial.call("skip_tutorial")
 	_start_gameplay()
 
 
@@ -157,6 +163,7 @@ func _apply_settings() -> void:
 
 
 func _show_menu() -> void:
+	Engine.time_scale = 1.0
 	_settings_panel.visible = false
 	_main_panel.visible = true
 	_menu_root.visible = true

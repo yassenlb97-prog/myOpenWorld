@@ -36,6 +36,9 @@ script = ExtResource("5_city")
 [node name="Weather" type="Node3D" parent="."]
 script = ExtResource("4_weather")
 
+[node name="Sun" type="DirectionalLight3D" parent="."]
+shadow_enabled = true
+
 [node name="SpawnPoints" type="Node3D" parent="."]
 
 [node name="PlayerSpawn" type="Marker3D" parent="SpawnPoints"]

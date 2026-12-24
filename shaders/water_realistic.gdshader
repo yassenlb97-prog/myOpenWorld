@@ -158,7 +158,7 @@ void fragment() {
 	float ndotv = clamp(dot(n, view_dir), 0.0, 1.0);
 	float fresnel = pow(1.0 - ndotv, 5.0);
 	vec3 sky_reflection = u_sky_tint.rgb * (0.72 + 0.28 * u_sun_intensity);
-	body = mix(body, sky_reflection, clamp(fresnel * 0.82 + 0.04, 0.0, 0.92));
+	body = mix(body, sky_reflection, clamp(fresnel * 0.55 + 0.03, 0.0, 0.72));
 
 	// --- Foam: shoreline, light crest foam and rain pitting ---------------
 	float shore_noise = noise2(p * 0.85 + vec2(t * 0.25, -t * 0.18));
@@ -196,7 +196,7 @@ void fragment() {
 	reflect_rough += clamp(wetness, 0.0, 1.0) * 0.012 + foam * 0.38;
 
 	// Fresnel translucency: clear turquoise shallows, solid teal deep water.
-	float alpha = mix(0.60, 0.97, smoothstep(0.05, 0.85, depth_factor));
+	float alpha = mix(0.80, 0.97, smoothstep(0.05, 0.85, depth_factor));
 	alpha = clamp(mix(alpha, 1.0, foam), 0.0, 1.0);
 
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);

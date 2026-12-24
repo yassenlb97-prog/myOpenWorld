@@ -134,7 +134,7 @@ void fragment() {
 	vec3 view_dir = normalize(camera_pos - v_world_pos);
 	float fresnel = pow(1.0 - clamp(dot(n, view_dir), 0.0, 1.0), 5.0);
 	vec3 sky_reflection = u_sky_tint.rgb * (0.72 + 0.28 * u_sun_intensity);
-	body = mix(body, sky_reflection, clamp(fresnel * 0.82 + 0.04, 0.0, 0.92));
+	body = mix(body, sky_reflection, clamp(fresnel * 0.55 + 0.03, 0.0, 0.72));
 
 	// Light crest foam and rain pitting.
 	float crest = smoothstep(0.30, 0.85, v_crest * 0.5 + 0.5);
@@ -156,7 +156,7 @@ void fragment() {
 	float reflect_rough = mix(base_rough, max(roughness_min * 0.45, 0.02), clamp(fresnel * 1.15 + 0.18, 0.0, 1.0));
 	reflect_rough += clamp(wetness, 0.0, 1.0) * 0.012 + foam * 0.38;
 
-	float alpha = mix(0.64, 0.97, smoothstep(0.05, 0.85, depth_factor));
+	float alpha = mix(0.80, 0.97, smoothstep(0.05, 0.85, depth_factor));
 	alpha = clamp(mix(alpha, 1.0, foam), 0.0, 1.0);
 
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);

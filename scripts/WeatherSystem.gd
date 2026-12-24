@@ -137,6 +137,7 @@ func _discover_materials() -> void:
 	if water != null:
 		var water_mat := water.material_override as ShaderMaterial
 		if water_mat != null:
+			use_water_compat_shader_if_needed(water_mat)
 			_water_mat = water_mat
 
 	var props := get_node_or_null("../Props")
@@ -147,6 +148,19 @@ func _discover_materials() -> void:
 				var mat := mmi.material_override as ShaderMaterial
 				if mat != null and not _foliage_mats.has(mat):
 					_foliage_mats.append(mat)
+
+
+## The Web build runs on the Compatibility (WebGL 2) renderer. The depth
+## texture that the desktop water shader reads is not reliable there, so the
+## water turns solid white. Swap to the simpler shader on that renderer.
+static func use_water_compat_shader_if_needed(water_mat: ShaderMaterial) -> void:
+	if water_mat == null:
+		return
+	if RenderingServer.get_current_rendering_method() != "gl_compatibility":
+		return
+	var compat := load("res://shaders/water_compat.gdshader") as Shader
+	if compat != null:
+		water_mat.shader = compat
 
 
 func _push_shader_values() -> void:

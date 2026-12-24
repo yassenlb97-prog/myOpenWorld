@@ -223,8 +223,8 @@ func _build_ui() -> void:
 	root.add_child(vitals_panel)
 	vitals_panel.offset_left = 16.0
 	vitals_panel.offset_top = 90.0
-	vitals_panel.offset_right = 256.0
-	vitals_panel.offset_bottom = 164.0
+	vitals_panel.offset_right = 316.0
+	vitals_panel.offset_bottom = 168.0
 	vitals_panel.grow_vertical = Control.GROW_DIRECTION_END
 
 	var vitals_box := VBoxContainer.new()
@@ -256,7 +256,7 @@ func _build_ui() -> void:
 	_hp_bar.max_value = 100.0
 	_hp_bar.value = 100.0
 	_hp_bar.show_percentage = false
-	_hp_bar.custom_minimum_size = Vector2(220.0, 12.0)
+	_hp_bar.custom_minimum_size = Vector2(280.0, 12.0)
 	_hp_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var hp_background := StyleBoxFlat.new()
 	hp_background.bg_color = Color(0.0, 0.0, 0.0, 0.50)
@@ -276,7 +276,7 @@ func _build_ui() -> void:
 	_xp_bar.max_value = 100.0
 	_xp_bar.value = 0.0
 	_xp_bar.show_percentage = false
-	_xp_bar.custom_minimum_size = Vector2(220.0, 6.0)
+	_xp_bar.custom_minimum_size = Vector2(280.0, 6.0)
 	_xp_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var xp_background := StyleBoxFlat.new()
 	xp_background.bg_color = Color(0.0, 0.0, 0.0, 0.45)
@@ -342,8 +342,8 @@ func _build_ui() -> void:
 	_stamina_root.anchor_bottom = 1.0
 	_stamina_root.offset_left = -150.0
 	_stamina_root.offset_right = 150.0
-	_stamina_root.offset_top = -74.0
-	_stamina_root.offset_bottom = -34.0
+	_stamina_root.offset_top = -130.0
+	_stamina_root.offset_bottom = -90.0
 
 	var stamina_box := VBoxContainer.new()
 	stamina_box.add_theme_constant_override("separation", 4)

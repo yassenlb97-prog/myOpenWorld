@@ -107,13 +107,8 @@ func _ready() -> void:
 	_snow_line = float(_terrain.call("get_snow_line"))
 	_setup_noise()
 
-	var start_ms := Time.get_ticks_msec()
-	_build_pines()
-	_build_broadleaf()
-	_build_boulders()
-	_build_grass()
-	var total_trees: int = int(generated_counts["pines"]) + int(generated_counts["broadleaf"])
-	print("PropScatter: generated %d trees (%d pine, %d broadleaf), %d boulders, %d grass in %d ms" % [total_trees, int(generated_counts["pines"]), int(generated_counts["broadleaf"]), int(generated_counts["boulders"]), int(generated_counts["grass"]), Time.get_ticks_msec() - start_ms])
+	push_warning("PropScatter: no real GLB/PBR foliage, boulder, or grass assets exist in the repo; placeholder generation is disabled. Missing: assets/foliage/*.glb, assets/rocks/*.glb, assets/grass/*.glb with PBR textures.")
+	print("PropScatter: placeholder generation disabled; 0 props generated")
 	var time_of_day := get_tree().get_first_node_in_group("time_of_day")
 	if time_of_day != null and time_of_day.has_method("refresh_quality"):
 		time_of_day.call("refresh_quality")

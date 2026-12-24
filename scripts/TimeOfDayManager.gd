@@ -18,7 +18,7 @@ signal quality_changed(quality_name: String)
 @export_range(0.5, 2.0, 0.01) var exposure: float = 1.0
 @export_range(0.5, 2.0, 0.01) var fog_baseline: float = 1.0
 
-var quality_level: GraphicsQuality = GraphicsQuality.HIGH
+var quality_level: GraphicsQuality = GraphicsQuality.MEDIUM
 var time_hours: float = 0.0
 var daylight: float = 1.0
 var night: float = 0.0
@@ -94,12 +94,12 @@ func _apply_quality() -> void:
 		_environment.volumetric_fog_enabled = true
 		_environment.glow_enabled = true
 		_environment.ssao_enabled = true
-		_environment.sdfgi_cascades = 4
-		_environment.sdfgi_min_cell_size = 0.3
-		_environment.sdfgi_cascade0_distance = 24.0
-		_environment.sdfgi_max_distance = 384.0
+		_environment.sdfgi_cascades = 3
+		_environment.sdfgi_min_cell_size = 0.4
+		_environment.sdfgi_cascade0_distance = 28.0
+		_environment.sdfgi_max_distance = 288.0
 		_environment.sdfgi_energy = 0.9
-		_environment.volumetric_fog_length = 150.0
+		_environment.volumetric_fog_length = 120.0
 		grass_scale = 1.0
 		sun_distance = 240.0
 		moon_distance = 130.0
@@ -193,7 +193,7 @@ func _build_environment() -> void:
 	var sky := Sky.new()
 	sky.sky_material = _sky_mat
 	sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL
-	sky.radiance_size = Sky.RADIANCE_SIZE_256
+	sky.radiance_size = Sky.RADIANCE_SIZE_128
 
 	# --- Core sky and ambient ------------------------------------------------
 	_environment.background_mode = Environment.BG_SKY
@@ -215,7 +215,7 @@ func _build_environment() -> void:
 
 	# --- Screen-space reflections -------------------------------------------
 	_environment.ssr_enabled = true
-	_environment.ssr_max_steps = 64
+	_environment.ssr_max_steps = 32
 	_environment.ssr_fade_in = 0.15
 	_environment.ssr_fade_out = 2.0
 	_environment.ssr_depth_tolerance = 0.25

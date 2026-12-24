@@ -660,7 +660,7 @@ func apply_save_data(data: Dictionary) -> void:
 	kills = maxi(int(data.get("kills", 0)), 0)
 	camera_distance = clampf(float(data.get("camera_distance", 5.6)), 3.4, 9.0)
 	is_blocking = false
-	hurst_flash = 0.0
+	hurt_flash = 0.0
 
 
 func reset_to_spawn() -> void:
@@ -677,7 +677,7 @@ func reset_to_spawn() -> void:
 	block_count = 0
 	parry_count = 0
 	is_blocking = false
-	hurst_flash = 0.0
+	hurt_flash = 0.0
 	camera_distance = 5.6
 	_avatar.scale = Vector3.ONE
 	_respawn()
@@ -733,11 +733,11 @@ func take_damage(amount: float, from_position: Vector3) -> int:
 			_spawn_floating_text("Blocked", Color(0.75, 0.85, 1.0), global_position + Vector3(0.0, 2.2, 0.0))
 			hp = maxf(hp - amount, 1.0)
 			_last_hurt_ms = Time.get_ticks_msec()
-			hurst_flash = maxf(hurt_flash, 0.35)
+			hurt_flash = maxf(hurt_flash, 0.35)
 			return 1
 	hp = maxf(hp - amount, 0.0)
 	_last_hurt_ms = Time.get_ticks_msec()
-	hurst_flash = 1.0
+	hurt_flash = 1.0
 	_shake = maxf(_shake, 0.6)
 	_play_sfx("hurt", -4.0)
 	_spawn_floating_text("-%d" % int(round(amount)), Color(1.0, 0.42, 0.36), global_position + Vector3(0.0, 2.1, 0.0))

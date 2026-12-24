@@ -13,7 +13,7 @@ signal weather_changed(weather_name: String)
 @export_category("Weather")
 @export var starting_weather: Weather = Weather.CLEAR
 @export_range(1.0, 30.0, 0.5) var transition_seconds: float = 6.0
-@export_range(500, 20000, 100) var rain_particles: int = 3600
+@export_range(500, 20000, 100) var rain_particles: int = 1800
 @export var rain_follow_height: float = 13.0
 ## Shared wind direction (x, z) sent to the ocean and the foliage shaders.
 @export var wind_direction: Vector2 = Vector2(0.82, 0.57)

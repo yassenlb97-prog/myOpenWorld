@@ -13,7 +13,7 @@ const LAKE_RADIUS := 52.0
 
 @export_category("World")
 @export var world_seed: int = 20261222
-@export_range(128, 512, 16) var grid_cells: int = 320
+@export_range(128, 512, 16) var grid_cells: int = 192
 @export_range(30.0, 70.0, 0.5) var snow_line: float = 68.0
 @export var generate_collision: bool = true
 @export var collision_layer: int = 1
@@ -49,7 +49,7 @@ func _setup_noise() -> void:
 	_hills.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
 	_hills.frequency = 0.0030
 	_hills.fractal_type = FastNoiseLite.FRACTAL_FBM
-	_hills.fractal_octaves = 4
+	_hills.fractal_octaves = 3
 	_hills.fractal_gain = 0.48
 	_hills.fractal_lacunarity = 2.0
 
@@ -58,7 +58,7 @@ func _setup_noise() -> void:
 	_detail.noise_type = FastNoiseLite.TYPE_SIMPLEX
 	_detail.frequency = 0.018
 	_detail.fractal_type = FastNoiseLite.FRACTAL_FBM
-	_detail.fractal_octaves = 3
+	_detail.fractal_octaves = 2
 	_detail.fractal_gain = 0.45
 	_detail.fractal_lacunarity = 2.05
 
@@ -75,7 +75,7 @@ func _setup_noise() -> void:
 	_ridge.noise_type = FastNoiseLite.TYPE_SIMPLEX
 	_ridge.frequency = 0.0026
 	_ridge.fractal_type = FastNoiseLite.FRACTAL_RIDGED
-	_ridge.fractal_octaves = 4
+	_ridge.fractal_octaves = 3
 	_ridge.fractal_gain = 0.52
 	_ridge.fractal_lacunarity = 2.05
 
@@ -90,7 +90,7 @@ func _rebuild_world() -> void:
 	mesh_instance.name = "TerrainMesh"
 	mesh_instance.mesh = terrain_mesh
 	mesh_instance.material_override = terrain_material
-	mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mesh_instance.extra_cull_margin = 4.0
 	add_child(mesh_instance)
 	if generate_collision:

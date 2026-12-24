@@ -8,10 +8,10 @@ extends Node3D
 const Layout = preload("res://scripts/WorldLayout.gd")
 const NPCControllerScript = preload("res://scripts/NPCController.gd")
 
-const LOD_DISTANCE := 60.0
-const DORMANT_DISTANCE := 180.0
+const LOD_DISTANCE := 52.0
+const DORMANT_DISTANCE := 150.0
 const MAJOR_COUNT_EXPECTED := 12
-const TOWNSFOLK_COUNT := 120
+const TOWNSFOLK_COUNT := 84
 
 ## Safe walking corridor between the inner wall (45.0 m) and outer buildings.
 const RING_STREET_RADIUS := 45.72
@@ -106,8 +106,8 @@ func _ready() -> void:
 	if _web_light():
 		# WebGL: keep the named characters and half of the townsfolk, with
 		# shorter draw distances, so the frame rate stays usable.
-		lod_distance = 38.0
-		dormant_distance = 78.0
+		lod_distance = 30.0
+		dormant_distance = 62.0
 	_terrain = get_node_or_null("../Terrain")
 	_load_characters()
 	if _characters.is_empty():
@@ -425,7 +425,7 @@ func _process(delta: float) -> void:
 	_lod_timer -= delta
 	if _lod_timer > 0.0:
 		return
-	_lod_timer = 0.3
+	_lod_timer = 0.4
 	var player := get_tree().get_first_node_in_group("player") as Node3D
 	if player == null:
 		return

@@ -12,10 +12,10 @@ const LAKE_RADIUS := 52.0
 
 @export_category("Scatter")
 @export var scatter_seed: int = 20261222
-@export_range(0, 6000, 10) var pine_count: int = 1900
-@export_range(0, 4000, 10) var broadleaf_count: int = 760
-@export_range(0, 40000, 50) var grass_count: int = 14000
-@export_range(0, 3000, 10) var boulder_count: int = 450
+@export_range(0, 6000, 10) var pine_count: int = 1100
+@export_range(0, 4000, 10) var broadleaf_count: int = 420
+@export_range(0, 40000, 50) var grass_count: int = 8000
+@export_range(0, 3000, 10) var boulder_count: int = 260
 @export_range(20.0, 90.0, 1.0) var grass_focus_radius: float = 82.0
 
 
@@ -264,6 +264,9 @@ func _add_multimesh(node_name: String, mesh: ArrayMesh, material: Material, tran
 		instance.material_override = material
 	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if cast_shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	instance.extra_cull_margin = cull_margin
+	instance.visibility_range_begin = 0.0
+	instance.visibility_range_end = 260.0 if cast_shadow else 150.0
+	instance.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
 	add_child(instance)
 	return instance
 
@@ -397,6 +400,8 @@ func _build_broadleaf_mesh() -> ArrayMesh:
 	_add_cylinder(b, Vector3(0.02, 2.55, 0.0), Vector3(1.45, 4.75, 0.20), 0.14, 0.055, 6, 0.15, 0.58, 0.44, 0.55)
 	_add_cylinder(b, Vector3(0.0, 2.45, 0.0), Vector3(-1.25, 4.60, 0.55), 0.13, 0.05, 6, 0.16, 0.58, 0.44, 0.55)
 	_add_cylinder(b, Vector3(0.02, 2.80, 0.0), Vector3(0.25, 5.15, -1.15), 0.12, 0.05, 6, 0.15, 0.60, 0.44, 0.55)
+	_add_cylinder(b, Vector3(0.0, 3.00, 0.0), Vector3(0.95, 5.55, -0.35), 0.10, 0.04, 6, 0.18, 0.62, 0.44, 0.55)
+	_add_cylinder(b, Vector3(0.0, 3.20, 0.0), Vector3(-0.85, 5.85, -0.55), 0.09, 0.035, 6, 0.20, 0.64, 0.44, 0.55)
 
 	_add_blob(b, Vector3(0.0, 6.25, 0.0), 1.85, 5.5)
 	_add_blob(b, Vector3(1.55, 5.45, 0.15), 1.45, 7.3)
@@ -409,7 +414,7 @@ func _build_broadleaf_mesh() -> ArrayMesh:
 
 func _build_grass_mesh() -> ArrayMesh:
 	var b := MeshBuilder.new()
-	var blade_count := 6
+	var blade_count := 4
 	for i in range(blade_count):
 		var fi := float(i)
 		var angle := TAU * fi / float(blade_count) + _hash01(fi * 2.3 + 0.7) * 0.9
@@ -453,8 +458,8 @@ func _boulder_color(p: Vector3, seed: float) -> Color:
 
 func _build_boulder_mesh() -> ArrayMesh:
 	var b := MeshBuilder.new()
-	var stacks := 4
-	var slices := 7
+	var stacks := 3
+	var slices := 5
 	var rows: Array = []
 	for s in range(stacks + 1):
 		var lat := PI * 0.5 - PI * float(s) / float(stacks)

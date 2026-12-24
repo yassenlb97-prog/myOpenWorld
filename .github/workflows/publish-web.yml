@@ -1,0 +1,62 @@
+name: Build web game and publish to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    steps:
+      - name: Check out the project
+        uses: actions/checkout@v4
+
+      - name: Set up GitHub Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Download Godot 4.8 and the export templates
+        run: |
+          set -e
+          wget -q https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip -O godot.zip
+          unzip -q godot.zip
+          mv Godot_v4.8-stable_linux.x86_64 godot
+          chmod +x godot
+          wget -q https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_export_templates.tpz -O templates.tpz
+          mkdir -p /tmp/templates "$HOME/.local/share/godot/export_templates/4.8.stable"
+          unzip -q templates.tpz -d /tmp/templates
+          cp /tmp/templates/templates/* "$HOME/.local/share/godot/export_templates/4.8.stable/"
+
+      - name: Import the project and export the Web build
+        run: |
+          set -e
+          mkdir -p build/web
+          ./godot --headless --import --path . || true
+          ./godot --headless --path . --export-release "Web" build/web/index.html
+          ls -la build/web
+          touch build/web/.nojekyll
+
+      - name: Upload the web build
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+
+  deploy:
+    needs: export
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

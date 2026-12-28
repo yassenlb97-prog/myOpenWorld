@@ -189,6 +189,7 @@ func _push_shader_values() -> void:
 		_water_mat.set_shader_parameter("rain_amount", rain_weight)
 		_water_mat.set_shader_parameter("foam_width", foam_width)
 		_water_mat.set_shader_parameter("wave_strength", 1.0 + rain_weight * 0.35 + fog_weight * 0.06)
+		_water_mat.set_shader_parameter("wave_speed", 1.0 + rain_weight * 0.22)
 		_water_mat.set_shader_parameter("u_gust", gust)
 		if _tod != null and _tod.has_method("get_water_sun_state"):
 			var state: Dictionary = _tod.call("get_water_sun_state") as Dictionary

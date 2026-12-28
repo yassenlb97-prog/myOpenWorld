@@ -210,8 +210,8 @@ func _build_environment() -> void:
 	_environment.tonemap_white = 1.2
 	_environment.adjustment_enabled = true
 	_environment.adjustment_brightness = 1.0
-	_environment.adjustment_contrast = 1.04
-	_environment.adjustment_saturation = 1.06
+	_environment.adjustment_contrast = 1.035
+	_environment.adjustment_saturation = 1.0
 
 	# --- Screen-space reflections -------------------------------------------
 	_environment.ssr_enabled = true
@@ -244,12 +244,12 @@ func _build_environment() -> void:
 
 	# --- Bloom ---------------------------------------------------------------
 	_environment.glow_enabled = true
-	_environment.glow_intensity = 0.8
-	_environment.glow_strength = 1.0
-	_environment.glow_bloom = 0.12
+	_environment.glow_intensity = 0.42
+	_environment.glow_strength = 0.78
+	_environment.glow_bloom = 0.075
 	_environment.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN
-	_environment.glow_hdr_threshold = 1.0
-	_environment.glow_hdr_scale = 2.0
+	_environment.glow_hdr_threshold = 1.15
+	_environment.glow_hdr_scale = 1.25
 
 	# --- Depth fog and volumetric fog ---------------------------------------
 	_environment.fog_enabled = true
@@ -478,9 +478,11 @@ func _apply_time_of_day() -> void:
 		_environment.ambient_light_color = ambient_tint.lerp(Color(0.55, 0.60, 0.66), (1.0 - weather_light) * 0.4)
 		_environment.ambient_light_energy = (lerpf(1.10, 0.55, daylight) + 0.85 * twilight) * (0.82 + 0.18 * weather_sky)
 		_environment.tonemap_exposure = exposure * (lerpf(1.02, 1.0, daylight) + 0.16 * twilight + 0.08 * night)
-		_environment.adjustment_contrast = 1.05 + 0.04 * golden
-		_environment.adjustment_saturation = 1.06 + 0.08 * golden - 0.10 * (1.0 - weather_sky)
-		_environment.glow_intensity = 0.65 + 0.30 * golden + 0.12 * (1.0 - daylight)
+		_environment.adjustment_contrast = 1.035 + 0.025 * golden + 0.012 * twilight
+		var overcast := clampf(1.0 - weather_sky, 0.0, 1.0)
+		var grade_saturation := 0.99 + 0.035 * daylight + 0.018 * golden - 0.055 * overcast - 0.045 * night
+		_environment.adjustment_saturation = clampf(grade_saturation, 0.92, 1.06)
+		_environment.glow_intensity = 0.38 + 0.10 * golden + 0.06 * (1.0 - daylight)
 
 		_environment.fog_light_color = fog_color
 		_environment.fog_light_energy = 0.42 + 0.14 * golden

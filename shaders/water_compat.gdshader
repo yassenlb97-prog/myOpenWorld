@@ -123,26 +123,40 @@ void fragment() {
 	vec2 p = v_world_pos.xz * wave_scale;
 	float cam_dist = length(VERTEX);
 
-	vec2 g = ripple_slope(p, t, wd);
-	g *= wave_strength * mix(1.0, 0.42, smoothstep(120.0, 900.0, cam_dist));
+	vec2 g = ripple_slope(p, t * (1.0 + rain_amount * 0.28), wd);
+	g *= wave_strength * (1.0 + rain_amount * 0.55) * mix(1.0, 0.42, smoothstep(120.0, 900.0, cam_dist));
 	vec3 n = normalize(v_world_normal + vec3(-g.x, 0.0, -g.y));
 
-	// Fake depth from camera distance and wind noise.
+	// Compatibility has no dependable scene depth; use a soft depth proxy
+	// rather than screen-depth sampling so WebGL stays inexpensive.
 	float shore_bias = noise2(p * 0.09 + vec2(11.0, 7.0)) * 18.0;
-	float depth_factor = 1.0 - exp(-max(cam_dist - 6.0 + shore_bias, 0.0) / 90.0);
-	vec3 body = mix(shallow_color.rgb, deep_color.rgb, depth_factor);
+	float fake_depth = max(cam_dist - 6.0 + shore_bias, 0.0) * 0.06;
+	float depth_factor = 1.0 - exp(-fake_depth / 3.8);
+	vec3 transmittance = exp(-vec3(0.20, 0.075, 0.035) * fake_depth);
+	vec3 body = deep_color.rgb + (shallow_color.rgb - deep_color.rgb) * transmittance;
 	body *= mix(1.0, 0.84, clamp(wetness, 0.0, 1.0));
 
 	vec3 camera_pos = INV_VIEW_MATRIX[3].xyz;
 	vec3 view_dir = normalize(camera_pos - v_world_pos);
 	float fresnel = pow(1.0 - clamp(dot(n, view_dir), 0.0, 1.0), 5.0);
 	vec3 sky_reflection = u_sky_tint.rgb * (0.72 + 0.28 * u_sun_intensity);
-	body = mix(body, sky_reflection, clamp(fresnel * 0.55 + 0.03, 0.0, 0.72));
+	body = mix(body, sky_reflection, clamp(fresnel * 0.96 + 0.025, 0.0, 0.98));
+	float caustic_a = sin((v_world_pos.x + v_world_pos.z * 0.72) * 2.8 + t * 0.65);
+	float caustic_b = sin((v_world_pos.x * 0.61 - v_world_pos.z) * 3.4 - t * 0.48);
+	float caustics = pow(max(caustic_a * caustic_b, 0.0), 5.0) * (1.0 - depth_factor);
+	body += shallow_color.rgb * caustics * (1.0 - fresnel) * (0.025 + 0.025 * u_sun_intensity);
 
-	// Light crest foam and rain pitting.
+	// No scene intersection is available in Compatibility; this noisy,
+	// depth-proxy band approximates shoreline froth without a solid stripe.
+	float shore_noise = noise2(p * 0.85 + vec2(t * 0.25, -t * 0.18));
+	float shore_edge = 1.0 - smoothstep(0.0, 0.20 + rain_amount * 0.08, depth_factor);
+	float shore_breakup = noise2(p * 2.6 + vec2(t * 0.31, -t * 0.24));
+	float foam = shore_edge * smoothstep(0.40, 0.78, shore_breakup + shore_noise * 0.18);
+
+	// Animated crest foam and rain pitting.
 	float crest = smoothstep(0.30, 0.85, v_crest * 0.5 + 0.5);
 	float crest_noise = smoothstep(0.42, 0.78, noise2(p * 0.72 + vec2(t * 0.22, -t * 0.17)));
-	float foam = clamp(crest * crest_noise * 0.34, 0.0, 1.0);
+	foam = clamp(foam + crest * crest_noise * (0.34 + 0.12 * rain_amount), 0.0, 1.0);
 	foam = clamp(foam + clamp((foam_width - 2.0) * 0.06, 0.0, 0.25), 0.0, 1.0);
 	float rain_pit = smoothstep(0.62, 0.82, noise2(p * 7.0 + vec2(t * 3.1, -t * 2.4)) * noise2(p * 11.0 - vec2(t * 2.2, t * 2.9)));
 	foam = clamp(foam + rain_amount * rain_pit * 0.22 * (0.25 + 0.75 * depth_factor), 0.0, 1.0);
@@ -166,6 +180,13 @@ void fragment() {
 	vec3 reflect_dir = reflect(-view_dir, n);
 	float sun_align = max(dot(reflect_dir, sun_dir), 0.0);
 	float glint = pow(sun_align, 160.0) * 1.3 + pow(sun_align, 24.0) * 0.14;
+	vec3 half_dir = normalize(view_dir + sun_dir);
+	float ndoth = max(dot(n, half_dir), 0.0);
+	float alpha_ggx = max(roughness_min + rain_amount * 0.055 + foam * 0.20, 0.035);
+	float alpha_sq = alpha_ggx * alpha_ggx;
+	float ggx_denom = ndoth * ndoth * (alpha_sq - 1.0) + 1.0;
+	float ggx_distribution = alpha_sq / max(PI * ggx_denom * ggx_denom, 0.001);
+	glint += ggx_distribution * max(dot(n, view_dir), 0.0) * 0.025;
 	float sparkle = pow(sun_align, 60.0) * smoothstep(0.45, 0.90, v_crest * 0.5 + 0.5) * 0.6;
 	vec3 sun_glint = u_sun_color * (glint + sparkle) * u_sun_intensity;
 

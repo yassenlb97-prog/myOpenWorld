@@ -1,17 +1,15 @@
 extends CanvasLayer
-## Lightweight final-grade overlay (desktop Forward+ only): subtle warm / cool
-## split tone from the time of day, soft vignette and light film grain.
-## ACES tone mapping, bloom and fog stay in the Environment (TimeOfDayManager).
-## On the Web Compatibility renderer this layer is skipped to avoid a
-## full-screen texture copy every frame; the HUD still draws its hurt vignette.
+## Final display-referred color grade for desktop and Compatibility renderers.
+## HDR tone mapping and restrained bloom remain in the WorldEnvironment.
 
 const SHADER_PATH := "res://shaders/post_fx.gdshader"
-const VIGNETTE_STRENGTH := 0.30
-const FILM_GRAIN := 0.016
+const VIGNETTE_STRENGTH := 0.20
+const FILM_GRAIN := 0.03
 
 var _rect: ColorRect = null
 var _mat: ShaderMaterial = null
 var _tod: Node = null
+var _weather: Node = null
 var _start_ms: int = 0
 var _low_fps_time: float = 0.0
 
@@ -19,10 +17,6 @@ var _low_fps_time: float = 0.0
 func _ready() -> void:
 	layer = 5
 	add_to_group("post_fx")
-	if RenderingServer.get_current_rendering_method() == "gl_compatibility":
-		visible = false
-		set_process(false)
-		return
 	var shader := load(SHADER_PATH) as Shader
 	if shader == null:
 		push_error("PostFX: post_fx.gdshader could not be loaded.")
@@ -32,10 +26,13 @@ func _ready() -> void:
 	_mat.shader = shader
 	_mat.set_shader_parameter("u_vignette", VIGNETTE_STRENGTH)
 	_mat.set_shader_parameter("u_grain", FILM_GRAIN)
-	_mat.set_shader_parameter("u_lens_dirt", 0.18)
+	_mat.set_shader_parameter("u_lens_dirt", 0.0)
 	_mat.set_shader_parameter("u_time", 0.0)
 	_mat.set_shader_parameter("u_golden", 0.0)
 	_mat.set_shader_parameter("u_night", 0.0)
+	_mat.set_shader_parameter("u_dawn", 0.0)
+	_mat.set_shader_parameter("u_daylight", 1.0)
+	_mat.set_shader_parameter("u_overcast", 0.0)
 	_rect = ColorRect.new()
 	_rect.name = "PostFXOverlay"
 	_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -60,9 +57,20 @@ func _process(_delta: float) -> void:
 		_low_fps_time = 0.0
 	if _tod == null or not is_instance_valid(_tod):
 		_tod = get_tree().get_first_node_in_group("time_of_day")
+	if _weather == null or not is_instance_valid(_weather):
+		_weather = get_tree().get_first_node_in_group("weather")
 	_mat.set_shader_parameter("u_time", float(Time.get_ticks_msec() - _start_ms) / 1000.0)
 	if _tod != null:
 		var golden_value: Variant = _tod.get("golden")
 		var night_value: Variant = _tod.get("night")
+		var twilight_value: Variant = _tod.get("twilight")
+		var daylight_value: Variant = _tod.get("daylight")
 		_mat.set_shader_parameter("u_golden", float(golden_value) if golden_value != null else 0.0)
 		_mat.set_shader_parameter("u_night", float(night_value) if night_value != null else 0.0)
+		_mat.set_shader_parameter("u_dawn", float(twilight_value) if twilight_value != null else 0.0)
+		_mat.set_shader_parameter("u_daylight", float(daylight_value) if daylight_value != null else 1.0)
+	if _weather != null:
+		var fog_value: Variant = _weather.get("fog_weight")
+		var rain_value: Variant = _weather.get("rain_weight")
+		var overcast := maxf(float(fog_value) if fog_value != null else 0.0, float(rain_value) if rain_value != null else 0.0)
+		_mat.set_shader_parameter("u_overcast", overcast)

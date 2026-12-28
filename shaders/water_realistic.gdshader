@@ -38,6 +38,7 @@ uniform float wetness = 0.0;
 uniform float rain_amount = 0.0;
 
 uniform sampler2D depth_texture : hint_depth_texture, filter_linear_mipmap;
+uniform sampler2D scene_color : hint_screen_texture, repeat_disable, filter_linear;
 
 varying vec3 v_world_pos;
 varying vec3 v_world_normal;
@@ -151,7 +152,8 @@ void fragment() {
 	}
 
 	float depth_factor = 1.0 - exp(-depth_diff / max(depth_tint_distance, 0.01));
-	vec3 body = mix(shallow_color.rgb, deep_color.rgb, depth_factor);
+	vec3 transmittance = exp(-vec3(0.20, 0.075, 0.035) * depth_diff);
+	vec3 body = deep_color.rgb + (shallow_color.rgb - deep_color.rgb) * transmittance;
 	body *= mix(1.0, 0.84, clamp(wetness, 0.0, 1.0));
 
 	// --- Fresnel reflection of the sky ------------------------------------
@@ -160,20 +162,23 @@ void fragment() {
 	float ndotv = clamp(dot(n, view_dir), 0.0, 1.0);
 	float fresnel = pow(1.0 - ndotv, 5.0);
 	vec3 sky_reflection = u_sky_tint.rgb * (0.72 + 0.28 * u_sun_intensity);
-	body = mix(body, sky_reflection, clamp(fresnel * 0.55 + 0.03, 0.0, 0.72));
+	body = mix(body, sky_reflection, clamp(fresnel * 0.96 + 0.025, 0.0, 0.98));
+
+	// Shallow underwater refraction and soft caustic shimmer stay depth-limited.
+	vec2 refract_uv = clamp(SCREEN_UV + n.xz * (0.006 * (1.0 - depth_factor)), vec2(0.001), vec2(0.999));
+	vec3 refracted_scene = texture(scene_color, refract_uv).rgb;
+	body = mix(body, refracted_scene, (1.0 - fresnel) * (1.0 - depth_factor) * 0.16);
+	float caustic_a = sin((v_world_pos.x + v_world_pos.z * 0.72) * 2.8 + t * 0.65);
+	float caustic_b = sin((v_world_pos.x * 0.61 - v_world_pos.z) * 3.4 - t * 0.48);
+	float caustics = pow(max(caustic_a * caustic_b, 0.0), 5.0) * (1.0 - depth_factor);
+	body += shallow_color.rgb * caustics * (1.0 - fresnel) * (0.025 + 0.025 * u_sun_intensity);
 
 	// --- Foam: shoreline, light crest foam and rain pitting ---------------
 	float shore_noise = noise2(p * 0.85 + vec2(t * 0.25, -t * 0.18));
-	float foam_reach = foam_width * (1.15 + 0.55 * shore_noise);
+	float foam_reach = foam_width * (0.90 + 0.42 * shore_noise) * (1.0 + 0.30 * rain_amount);
 	float shoreline = 1.0 - smoothstep(0.0, foam_reach, depth_diff);
-	float foam_pattern = 0.56 + 0.44 * sin(depth_diff * 4.2 - t * 2.1 + shore_noise * 6.2831);
-	float foam = shoreline * smoothstep(0.08, 0.68, foam_pattern);
-	foam = max(foam, (1.0 - smoothstep(0.0, foam_width * 0.42, depth_diff)) * 0.92);
-
-	float band_pos = foam_width * (0.78 + 0.30 * shore_noise);
-	float second_band = exp(-pow((depth_diff - band_pos) / max(foam_width * 0.20, 0.05), 2.0));
-	second_band *= smoothstep(0.35, 0.72, noise2(p * 1.25 - vec2(t * 0.20, t * 0.16)));
-	foam = max(foam, second_band * 0.50);
+	float shore_breakup = noise2(p * 2.6 + vec2(t * 0.31, -t * 0.24));
+	float foam = shoreline * smoothstep(0.32, 0.72, shore_breakup + shore_noise * 0.20);
 
 	// Light foam on the higher part of the swell.
 	float crest = smoothstep(0.30, 0.85, v_crest * 0.5 + 0.5);
@@ -181,7 +186,7 @@ void fragment() {
 	foam = clamp(foam + crest * crest_noise * 0.42, 0.0, 1.0);
 
 	float rain_pit = smoothstep(0.62, 0.82, noise2(p * 7.0 + vec2(t * 3.1, -t * 2.4)) * noise2(p * 11.0 - vec2(t * 2.2, t * 2.9)));
-	foam = clamp(foam + rain_amount * rain_pit * 0.22 * (0.25 + 0.75 * depth_factor), 0.0, 1.0);
+	foam = clamp(foam + rain_amount * rain_pit * 0.30 * (0.25 + 0.75 * depth_factor), 0.0, 1.0);
 	foam *= 1.0 - smoothstep(140.0, 420.0, cam_dist);
 
 	// Wind-blown foam streaks on gusty crests (long thin lines downwind).
@@ -203,6 +208,13 @@ void fragment() {
 	vec3 reflect_dir = reflect(-view_dir, n);
 	float sun_align = max(dot(reflect_dir, sun_dir), 0.0);
 	float glint = pow(sun_align, 160.0) * 1.5 + pow(sun_align, 24.0) * 0.16;
+	vec3 half_dir = normalize(view_dir + sun_dir);
+	float ndoth = max(dot(n, half_dir), 0.0);
+	float alpha_ggx = max(roughness_min + rain_amount * 0.055 + foam * 0.20, 0.035);
+	float alpha_sq = alpha_ggx * alpha_ggx;
+	float ggx_denom = ndoth * ndoth * (alpha_sq - 1.0) + 1.0;
+	float ggx_distribution = alpha_sq / max(PI * ggx_denom * ggx_denom, 0.001);
+	glint += ggx_distribution * max(dot(n, view_dir), 0.0) * 0.025;
 	float sparkle = pow(sun_align, 60.0) * smoothstep(0.45, 0.90, v_crest * 0.5 + 0.5) * 0.7;
 	vec3 sun_glint = u_sun_color * (glint + sparkle) * u_sun_intensity;
 

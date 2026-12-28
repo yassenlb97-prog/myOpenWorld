@@ -5,6 +5,7 @@ extends CanvasLayer
 
 const SaveSystem = preload("res://scripts/SaveSystem.gd")
 const CharacterVisual = preload("res://scripts/CharacterVisual.gd")
+const IntroCutscene = preload("res://scripts/IntroCutscene.gd")
 
 const AUTOSAVE_INTERVAL := 20.0
 const FOOTER_TEXT := "W / A / S / D  Move   ·   Shift  Sprint   ·   Space  Jump   ·   LMB  Sword   ·   RMB  Block / Parry   ·   E  Talk   ·   F5  Save"
@@ -67,6 +68,9 @@ func _process(delta: float) -> void:
 			_title_label.add_theme_color_override("font_shadow_color", Color(1.0, 0.56, 0.18, glow_a))
 		return
 
+	if _is_transitioning:
+		return
+
 	_autosave_timer += delta
 	if _autosave_timer >= AUTOSAVE_INTERVAL:
 		_save_game(true)
@@ -111,7 +115,7 @@ func _on_play_pressed() -> void:
 	var tutorial := get_tree().get_first_node_in_group("tutorial_ui")
 	if tutorial != null and tutorial.has_method("reset_tutorial"):
 		tutorial.call("reset_tutorial")
-	_start_gameplay_transition()
+	_start_intro_transition()
 
 
 func _on_continue_pressed() -> void:
@@ -276,6 +280,31 @@ func _start_gameplay_transition() -> void:
 			_is_transitioning = false
 		)
 	)
+
+
+func _start_intro_transition() -> void:
+	_is_transitioning = true
+	_fade_overlay.visible = true
+	_fade_overlay.modulate.a = 0.0
+	if _embers != null:
+		_embers.emitting = false
+
+	var tw := _ui_tween()
+	tw.set_parallel(true)
+	tw.tween_property(_menu_root, "modulate:a", 0.0, 0.35).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	tw.tween_property(_fade_overlay, "modulate:a", 1.0, 0.4).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	tw.chain().tween_callback(func() -> void:
+		_menu_root.visible = false
+		_fade_overlay.visible = false
+		var intro := IntroCutscene.new()
+		intro.finished.connect(_on_intro_finished)
+		get_parent().add_child(intro)
+		intro.start()
+	)
+
+
+func _on_intro_finished() -> void:
+	_start_gameplay()
 
 
 func _start_gameplay() -> void:
